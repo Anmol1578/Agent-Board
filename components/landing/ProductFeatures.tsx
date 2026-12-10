@@ -37,11 +37,11 @@ export function ProductFeatures() {
       preview: {
         type: "connections",
         styles: [
-          { name: "Request / Response", color: "bg-purple-400", style: "border-purple-400" },
-          { name: "Streaming Token SSE", color: "bg-indigo-400", style: "border-indigo-400" },
-          { name: "Async Event Queue", color: "bg-blue-400", style: "border-blue-400 border-dashed" },
-          { name: "MCP Tool Call", color: "bg-amber-400", style: "border-amber-400" },
-          { name: "Fallback / Error Catch", color: "bg-red-400", style: "border-red-400 border-dotted" },
+          { name: "Request / Response", color: "bg-[#111111]", style: "border-[#111111]" },
+          { name: "Streaming Token SSE", color: "bg-[#404040]", style: "border-[#404040]" },
+          { name: "Async Event Queue", color: "bg-[#6b6b6a]", style: "border-[#6b6b6a] border-dashed" },
+          { name: "MCP Tool Call", color: "bg-[#525252]", style: "border-[#525252]" },
+          { name: "Fallback / Error Catch", color: "bg-[#8e8e8c]", style: "border-[#8e8e8c] border-dotted" },
         ],
       },
     },
@@ -63,10 +63,10 @@ export function ProductFeatures() {
   ];
 
   return (
-    <section id="product" className="relative py-20 md:py-32 px-4 sm:px-6 max-w-7xl mx-auto z-10 border-t border-white/6">
+    <section id="product" className="relative py-20 md:py-32 px-4 sm:px-6 max-w-7xl mx-auto z-10 border-t border-slate-200/80">
       {/* Section Header */}
       <div className="flex flex-col items-center text-center mb-16">
-        <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1 font-mono text-[11px] uppercase tracking-widest text-primary mb-3 shadow-[0_0_15px_-3px_oklch(0.68_0.22_285/0.25)]">
+        <div className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/8 px-3.5 py-1 font-mono text-[11px] uppercase tracking-widest text-primary mb-3 shadow-xs">
           <span>◆</span>
           <span>Core Architecture</span>
         </div>
@@ -86,7 +86,7 @@ export function ProductFeatures() {
           return (
             <div
               key={cap.badge}
-              className={`rounded-2xl border border-white/8 bg-[#110f17]/70 p-6 sm:p-10 backdrop-blur-xl transition-all duration-300 hover:border-primary/40 hover:bg-[#14111d] hover:shadow-[0_0_40px_-10px_oklch(0.68_0.22_285/0.2)] flex flex-col ${
+              className={`rounded-2xl border border-[#e2e2e0] bg-white p-6 sm:p-10 transition-all duration-300 hover:border-[#111111] hover:shadow-md flex flex-col ${
                 isEven ? "lg:flex-row-reverse" : "lg:flex-row"
               } items-center gap-8 lg:gap-12`}
             >
@@ -118,22 +118,22 @@ export function ProductFeatures() {
               </div>
 
               {/* Interactive Visual Card */}
-              <div className="w-full lg:w-1/2 rounded-xl border border-white/10 bg-[#0a0810] p-6 shadow-2xl relative overflow-hidden group">
-                <div className="absolute top-0 right-0 w-48 h-48 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
+              <div className="w-full lg:w-1/2 rounded-xl border border-slate-200 bg-slate-50/80 p-6 shadow-md relative overflow-hidden group">
+                <div className="absolute top-0 right-0 w-48 h-48 bg-primary/8 rounded-full blur-3xl pointer-events-none" />
 
                 {cap.preview.type === "prompt" && (
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between border-b border-white/8 pb-3">
+                    <div className="flex items-center justify-between border-b border-slate-200/80 pb-3">
                       <div className="flex items-center gap-2 font-mono text-xs text-primary font-medium">
                         <Sparkles className="size-3.5" />
                         <span>AI ARCHITECT PROMPT</span>
                       </div>
-                      <span className="rounded bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] text-emerald-400 font-semibold">
+                      <span className="rounded bg-accent px-2 py-0.5 font-mono text-[10px] text-accent-foreground font-semibold">
                         LIVE GENERATING
                       </span>
                     </div>
 
-                    <div className="rounded-lg border border-primary/20 bg-primary/5 p-4 font-mono text-xs text-foreground/90 leading-relaxed shadow-inner">
+                    <div className="rounded-lg border border-primary/20 bg-white p-4 font-mono text-xs text-foreground/90 leading-relaxed shadow-2xs">
                       <p className="text-primary/70 mb-1 font-semibold text-[10px]">Natural Language Spec:</p>
                       <p>{cap.preview.text}</p>
                     </div>
@@ -150,7 +150,7 @@ export function ProductFeatures() {
 
                 {cap.preview.type === "connections" && (
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between border-b border-white/8 pb-3">
+                    <div className="flex items-center justify-between border-b border-slate-200/80 pb-3">
                       <div className="flex items-center gap-2 font-mono text-xs text-primary font-medium">
                         <Workflow className="size-3.5" />
                         <span>TYPED DATAFLOW CHANNELS</span>
@@ -162,7 +162,7 @@ export function ProductFeatures() {
                       {cap.preview.styles?.map((item) => (
                         <div
                           key={item.name}
-                          className="flex items-center justify-between p-2 rounded-md bg-white/[0.02] border border-white/5 hover:border-white/15 transition-colors"
+                          className="flex items-center justify-between p-2 rounded-md bg-white border border-slate-200 hover:border-slate-300 transition-colors"
                         >
                           <span className="text-foreground/80">{item.name}</span>
                           <div className="flex items-center gap-2 w-36">
@@ -177,12 +177,12 @@ export function ProductFeatures() {
 
                 {cap.preview.type === "export" && (
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between border-b border-white/8 pb-3">
+                    <div className="flex items-center justify-between border-b border-slate-200/80 pb-3">
                       <div className="flex items-center gap-2 font-mono text-xs text-primary font-medium">
                         <Code2 className="size-3.5" />
                         <span>PRODUCTION READY ARTIFACTS</span>
                       </div>
-                      <span className="rounded bg-primary/15 px-2 py-0.5 font-mono text-[10px] text-primary font-semibold">
+                      <span className="rounded bg-primary/12 px-2 py-0.5 font-mono text-[10px] text-primary font-semibold">
                         ZERO DRIFT
                       </span>
                     </div>
@@ -195,7 +195,7 @@ export function ProductFeatures() {
                       {cap.preview.formats?.map((fmt) => (
                         <div
                           key={fmt}
-                          className="flex items-center gap-2 p-2.5 rounded-lg border border-white/8 bg-white/[0.03] font-mono text-xs text-foreground/90 hover:border-primary/40 hover:bg-primary/5 transition-all"
+                          className="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 bg-white font-mono text-xs text-foreground/90 hover:border-primary/40 hover:bg-primary/5 transition-all"
                         >
                           <span className="text-primary text-[10px]">◆</span>
                           <span className="truncate">{fmt}</span>

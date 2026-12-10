@@ -89,15 +89,15 @@ export function PlanButton({
       type="button"
       title={`${used.toLocaleString()} of ${limit.toLocaleString()} agent prompts used this month (${percentage}%)`}
       onClick={isPaid ? undefined : upgrade}
-      className="flex h-full items-center gap-2.5 px-3 transition-colors hover:bg-white/5 cursor-pointer"
+      className="flex h-full items-center gap-2.5 px-3 transition-colors hover:bg-secondary/80 cursor-pointer"
     >
       <span className="font-heading font-semibold text-foreground tracking-tight">
         {planName}
       </span>
-      <span className="h-1.5 w-12 overflow-hidden rounded-full bg-white/10">
+      <span className="h-1.5 w-12 overflow-hidden rounded-full bg-secondary">
         <span
           className={`block h-full rounded-full transition-all duration-300 ${
-            isOut ? "bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.6)]" : "bg-primary shadow-[0_0_8px_oklch(0.68_0.22_285/0.5)]"
+            isOut ? "bg-neutral-900" : "bg-primary"
           }`}
           style={{ width: `${percentage}%` }}
         />
@@ -112,7 +112,7 @@ export function PlanButton({
     isPaid && (!orgId || has?.({ permission: "org:sys_billing:manage" }));
 
   return (
-    <div className="flex h-8 items-center overflow-hidden rounded-full border border-white/10 bg-white/[0.04] text-xs backdrop-blur-md transition-all hover:border-white/20">
+    <div className="flex h-8 items-center overflow-hidden rounded-full border border-border bg-card text-xs shadow-xs backdrop-blur-md transition-all hover:border-[#cfc8bc]">
       {canManage ? (
         <SubscriptionDetailsButton for={payerType}>
           {usageButton}
@@ -124,7 +124,7 @@ export function PlanButton({
         <button
           type="button"
           onClick={upgrade}
-          className="h-full border-l border-white/10 px-3 font-mono text-[11px] font-semibold text-primary transition-colors hover:bg-primary/10 cursor-pointer"
+          className="h-full border-l border-border px-3 font-mono text-[11px] font-semibold text-primary transition-colors hover:bg-accent cursor-pointer"
         >
           Upgrade
         </button>

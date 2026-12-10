@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export function LandingFooter() {
   return (
-    <footer className="relative border-t border-white/6 py-8 px-4 sm:px-6 z-10 text-xs font-mono text-muted-foreground bg-[#090808]">
+    <footer className="relative border-t border-border py-8 px-4 sm:px-6 z-10 text-xs font-mono text-muted-foreground bg-white">
       <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
         <div>
           © {new Date().getFullYear()} Agent-Board. All rights reserved.

@@ -47,13 +47,13 @@ export function TerminalShowcase() {
 
   return (
     <section className="relative py-16 px-4 sm:px-6 max-w-5xl mx-auto z-10">
-      <div className="rounded-xl border border-white/10 bg-[#0a0908] p-1 shadow-2xl backdrop-blur-xl">
+      <div className="rounded-xl border border-[#e2e2e0] bg-white p-1 shadow-studio">
         {/* Terminal Header */}
-        <div className="flex flex-wrap items-center justify-between border-b border-white/8 px-4 py-3 bg-black/40">
+        <div className="flex flex-wrap items-center justify-between border-b border-[#e5e5e3] px-4 py-3 bg-[#fafaf9]">
           <div className="flex items-center gap-2">
-            <span className="size-2.5 rounded-full bg-red-500/80 inline-block" />
-            <span className="size-2.5 rounded-full bg-yellow-500/80 inline-block" />
-            <span className="size-2.5 rounded-full bg-emerald-500/80 inline-block" />
+            <span className="size-2.5 rounded-full bg-[#d4d4d2] inline-block" />
+            <span className="size-2.5 rounded-full bg-[#d4d4d2] inline-block" />
+            <span className="size-2.5 rounded-full bg-[#d4d4d2] inline-block" />
             <span className="ml-2 font-mono text-xs text-muted-foreground">
               agent-board-cli ~ bash
             </span>
@@ -98,21 +98,21 @@ export function TerminalShowcase() {
         </div>
 
         {/* Command Line Prompt */}
-        <div className="flex items-center justify-between px-5 py-3 border-b border-white/5 bg-black/60 font-mono text-xs">
+        <div className="flex items-center justify-between px-5 py-3 border-b border-[#e5e5e3] bg-[#f5f5f4] font-mono text-xs">
           <div className="flex items-center gap-2 text-foreground/90 overflow-x-auto">
             <span className="text-primary font-bold">➜</span>
             <span className="text-muted-foreground">~</span>
-            <span className="text-amber-400 font-semibold">{current.cmd}</span>
+            <span className="text-primary font-semibold">{current.cmd}</span>
           </div>
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center gap-1 rounded bg-white/5 px-2 py-1 text-[11px] font-mono text-muted-foreground hover:text-foreground transition-colors cursor-pointer shrink-0 ml-2"
+            className="inline-flex items-center gap-1 rounded bg-[#eaeae8] px-2 py-1 text-[11px] font-mono text-muted-foreground hover:text-foreground transition-colors cursor-pointer shrink-0 ml-2"
           >
             {copied ? (
               <>
-                <Check className="size-3 text-emerald-400" />
-                <span className="text-emerald-400">Copied</span>
+                <Check className="size-3 text-primary" />
+                <span className="text-primary">Copied</span>
               </>
             ) : (
               <>
@@ -124,7 +124,7 @@ export function TerminalShowcase() {
         </div>
 
         {/* Console Log Output */}
-        <div className="p-5 font-mono text-xs text-muted-foreground/95 bg-[#070605] overflow-x-auto min-h-[180px]">
+        <div className="p-5 font-mono text-xs text-[#3f3f46] bg-white overflow-x-auto min-h-[180px]">
           <pre className="whitespace-pre-wrap leading-relaxed">
             <code>{current.output}</code>
           </pre>

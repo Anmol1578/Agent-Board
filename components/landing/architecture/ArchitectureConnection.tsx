@@ -19,12 +19,12 @@ export function ArchitectureConnection({
 
   return (
     <g className="transition-opacity duration-300">
-      {/* 1. Underlying Dark Structural Path */}
+      {/* 1. Underlying Subtle Structural Path */}
       <path
         d={path}
         fill="none"
-        stroke="#1a1a22"
-        strokeWidth={strokeWidth + 0.5}
+        stroke="#e2e2e0"
+        strokeWidth={strokeWidth + 0.6}
         strokeLinecap="round"
       />
 
@@ -71,14 +71,14 @@ export function ArchitectureConnection({
           <path
             d={reversePath}
             fill="none"
-            stroke="#e8ebb2"
+            stroke="#525252"
             strokeWidth={1}
-            strokeOpacity={isDimmed ? 0.1 : 0.25}
+            strokeOpacity={isDimmed ? 0.1 : 0.35}
             strokeDasharray="2 6"
           />
           <circle
             r={isHighlighted ? 2.6 : 1.8}
-            fill="#e8ebb2"
+            fill="#111111"
             opacity={isDimmed ? 0.15 : 0.9}
           >
             <animateMotion

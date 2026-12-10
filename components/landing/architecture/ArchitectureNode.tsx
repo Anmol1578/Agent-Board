@@ -68,10 +68,10 @@ export function ArchitectureNode({
         onClick={onClick}
         className={`group relative h-full w-full select-none cursor-pointer rounded-xl border px-3 py-2 transition-all duration-300 backdrop-blur-md flex items-center justify-between gap-2 ${
           isActive
-            ? "border-white/35 bg-[#12131b]/95 shadow-[0_0_25px_-5px_var(--glow-color)] -translate-y-1"
+            ? "border-[#111111] bg-white shadow-[0_10px_28px_-6px_rgba(17,17,17,0.14)] -translate-y-1 ring-1 ring-[#111111]/15"
             : isDimmed
-            ? "border-white/5 bg-[#090a0d]/60 opacity-30"
-            : "border-white/10 bg-[#0c0d12]/90 hover:border-white/25 hover:bg-[#111218]"
+            ? "border-[#e5e5e3] bg-white/55 opacity-35"
+            : "border-[#dededc] bg-white/95 hover:border-[#a3a3a0] hover:shadow-md"
         }`}
         style={
           {

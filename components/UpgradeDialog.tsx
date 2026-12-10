@@ -56,7 +56,7 @@ export function UpgradeDialogProvider({ children }: { children: ReactNode }) {
     <UpgradeDialogContext.Provider value={openUpgrade}>
       {children}
       <Dialog open={reason !== null} onOpenChange={(open) => !open && close()}>
-        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-4xl bg-[#0d0c0f] border-white/10 text-foreground p-6 sm:p-8">
+        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-4xl bg-white border-[#e2e2e0] text-foreground p-6 sm:p-8 shadow-studio">
           <DialogHeader className="items-center text-center mb-4">
             <DialogTitle className="font-heading text-2xl font-bold text-foreground">
               {reason?.title || DEFAULT_REASON.title}

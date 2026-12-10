@@ -7,10 +7,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  /* Bind Tailwind's font-sans to the Geist variable next/font actually injects */
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-display);
+  --font-heading: var(--font-geist-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -49,42 +48,74 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Outpost is dark-mode only, so :root and .dark share one palette — no light variant to maintain. */
-:root,
+/* Monochrome Architectural Paper & Graphite Ink Palette */
+:root {
+  --background: #f5f5f4;
+  --foreground: #111111;
+  --card: #ffffff;
+  --card-foreground: #111111;
+  --popover: #ffffff;
+  --popover-foreground: #111111;
+  --primary: #111111;
+  --primary-foreground: #ffffff;
+  --secondary: #eaeae8;
+  --secondary-foreground: #111111;
+  --muted: #ebebea;
+  --muted-foreground: #6b6b6a;
+  --accent: #e7e7e5;
+  --accent-foreground: #111111;
+  --destructive: #3f3f46;
+  --border: #e2e2e0;
+  --input: #d4d4d2;
+  --ring: rgba(17, 17, 17, 0.25);
+  --chart-1: #111111;
+  --chart-2: #404040;
+  --chart-3: #6b6b6a;
+  --chart-4: #8e8e8c;
+  --chart-5: #b8b8b5;
+  --radius: 0.5rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #111111;
+  --sidebar-primary: #111111;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f0f0ee;
+  --sidebar-accent-foreground: #111111;
+  --sidebar-border: #e2e2e0;
+  --sidebar-ring: rgba(17, 17, 17, 0.25);
+}
+
 .dark {
-  --background: oklch(0.12 0.006 285);
-  --foreground: oklch(0.97 0.002 285);
-  --card: oklch(0.16 0.008 285);
-  --card-foreground: oklch(0.97 0.002 285);
-  --popover: oklch(0.17 0.008 285);
-  --popover-foreground: oklch(0.97 0.002 285);
-  /* Tesser.sh Purple / Violet brand accent */
-  --primary: oklch(0.68 0.22 285);
-  --primary-foreground: oklch(0.98 0.005 285);
-  --secondary: oklch(0.22 0.012 285);
-  --secondary-foreground: oklch(0.97 0.002 285);
-  --muted: oklch(0.20 0.01 285);
-  --muted-foreground: oklch(0.65 0.015 285);
-  --accent: oklch(0.25 0.035 285);
-  --accent-foreground: oklch(0.93 0.03 285);
-  --destructive: oklch(0.65 0.22 25);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 12%);
-  --ring: oklch(0.68 0.22 285 / 50%);
-  --chart-1: oklch(0.68 0.22 285);
-  --chart-2: oklch(0.60 0.20 270);
-  --chart-3: oklch(0.50 0.15 295);
-  --chart-4: oklch(0.40 0.10 285);
-  --chart-5: oklch(0.30 0.05 285);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.14 0.006 285);
-  --sidebar-foreground: oklch(0.97 0.002 285);
-  --sidebar-primary: oklch(0.68 0.22 285);
-  --sidebar-primary-foreground: oklch(0.98 0.005 285);
-  --sidebar-accent: oklch(0.20 0.01 285);
-  --sidebar-accent-foreground: oklch(0.97 0.002 285);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.68 0.22 285 / 50%);
+  --background: #0c0c0c;
+  --foreground: #f4f4f3;
+  --card: #151515;
+  --card-foreground: #f4f4f3;
+  --popover: #181818;
+  --popover-foreground: #f4f4f3;
+  --primary: #ffffff;
+  --primary-foreground: #111111;
+  --secondary: #222222;
+  --secondary-foreground: #f4f4f3;
+  --muted: #1e1e1e;
+  --muted-foreground: #a1a1aa;
+  --accent: #27272a;
+  --accent-foreground: #ffffff;
+  --destructive: #d4d4d8;
+  --border: rgba(255, 255, 255, 0.1);
+  --input: rgba(255, 255, 255, 0.14);
+  --ring: rgba(255, 255, 255, 0.3);
+  --chart-1: #ffffff;
+  --chart-2: #d4d4d8;
+  --chart-3: #a1a1aa;
+  --chart-4: #71717a;
+  --chart-5: #52525b;
+  --sidebar: #111111;
+  --sidebar-foreground: #f4f4f3;
+  --sidebar-primary: #ffffff;
+  --sidebar-primary-foreground: #111111;
+  --sidebar-accent: #222222;
+  --sidebar-accent-foreground: #f4f4f3;
+  --sidebar-border: rgba(255, 255, 255, 0.1);
+  --sidebar-ring: rgba(255, 255, 255, 0.3);
 }
 
 @layer base {
@@ -104,6 +135,7 @@
   h2,
   h3 {
     font-family: var(--font-heading);
+    letter-spacing: -0.025em;
   }
 
   /* Doc headings belong to the document, so they keep the editor's own font. */
@@ -112,163 +144,111 @@
   }
 }
 
-/* Topographic contours (public/textures/topo.svg): Outpost's background identity, a nod to
-   mapping unknown territory. Opt-in per section, never over the doc or canvas editors.
-   The SVG is used as a mask over a color gradient, so lines glow amber at the center and cool to grey
-   at the edges; a second mask layer fades the whole map out softly. */
-@utility topo-bg {
+/* Precision Container Vertical Hairlines */
+@utility container-lines {
   position: relative;
   isolation: isolate;
 
-  &::before {
+  &::before,
+  &::after {
     content: "";
     position: absolute;
-    inset: 0;
-    z-index: -1;
+    top: 0;
+    bottom: 0;
+    z-index: 0;
+    width: 1px;
+    background: rgba(17, 17, 17, 0.06);
     pointer-events: none;
-    background: radial-gradient(ellipse 40% 50% at 50% 42%,
-        oklch(0.72 0.22 285),
-        oklch(0.68 0.22 285 / 0.55) 45%,
-        oklch(1 0 0 / 0.45) 75%);
-    mask-image:
-      url("/textures/topo.svg"),
-      radial-gradient(ellipse 75% 70% at 50% 45%, black 30%, transparent 85%);
-    mask-size: cover, 100% 100%;
-    mask-position: center;
-    mask-repeat: no-repeat;
-    mask-composite: intersect;
-    opacity: 0.55;
   }
-}
 
-/* Registration marks: small purple corner ticks just outside an element */
-@utility survey-frame {
-  position: relative;
+  &::before {
+    left: max(24px, calc((100vw - 1280px) / 2));
+  }
 
   &::after {
-    --mark: oklch(0.68 0.22 285 / 0.7);
-    --size: 14px;
-    content: "";
-    position: absolute;
-    inset: -8px;
-    pointer-events: none;
-    background:
-      linear-gradient(var(--mark), var(--mark)) top left / var(--size) 1px,
-      linear-gradient(var(--mark), var(--mark)) top left / 1px var(--size),
-      linear-gradient(var(--mark), var(--mark)) top right / var(--size) 1px,
-      linear-gradient(var(--mark), var(--mark)) top right / 1px var(--size),
-      linear-gradient(var(--mark), var(--mark)) bottom left / var(--size) 1px,
-      linear-gradient(var(--mark), var(--mark)) bottom left / 1px var(--size),
-      linear-gradient(var(--mark), var(--mark)) bottom right / var(--size) 1px,
-      linear-gradient(var(--mark), var(--mark)) bottom right / 1px var(--size);
-    background-repeat: no-repeat;
+    right: max(24px, calc((100vw - 1280px) / 2));
   }
 }
 
-/* Scroll-linked tilt: starts leaning back from the top, shifted up to close the gap the tilt
-   opens above it, and settles flat into its normal position over the first 500px of scroll. Pure CSS (scroll-driven animations); browsers without support, and anyone who
-   prefers reduced motion, just see it flat. */
-@keyframes scroll-tilt {
+/* Layered neutral studio shadow */
+@utility shadow-studio {
+  box-shadow:
+    0 0 0 1px rgba(17, 17, 17, 0.07),
+    0 2px 4px -1px rgba(17, 17, 17, 0.04),
+    0 10px 20px -4px rgba(17, 17, 17, 0.05),
+    0 24px 48px -12px rgba(17, 17, 17, 0.08);
+}
+
+/* Compositor-only hero entrance & multiplayer studio animations */
+@keyframes hero-rise {
   from {
-    transform: perspective(1400px) translateY(-70px) rotateX(22deg) scale(0.96);
-  }
-
-  to {
-    transform: perspective(1400px) translateY(0) rotateX(0deg) scale(1);
-  }
-}
-
-@utility scroll-tilt {
-  @supports (animation-timeline: scroll()) {
-    @media (prefers-reduced-motion: no-preference) {
-      animation: scroll-tilt linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 500px;
-    }
-  }
-}
-
-/* Background Texture Motion Animations */
-@keyframes spin-slow {
-  from {
-    transform: rotate(0deg);
+    opacity: 0;
+    transform: translateY(14px);
   }
   to {
-    transform: rotate(360deg);
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-@keyframes spin-reverse {
-  from {
-    transform: rotate(360deg);
-  }
-  to {
-    transform: rotate(0deg);
-  }
-}
-
-@keyframes grid-drift {
+@keyframes cursor-glide {
   0%, 100% {
-    transform: translateY(0px) scale(1);
+    transform: translate(0px, 0px);
   }
-  50% {
-    transform: translateY(-16px) scale(1.015);
+  33% {
+    transform: translate(-54px, 42px);
+  }
+  66% {
+    transform: translate(18px, 68px);
   }
 }
 
-@keyframes topo-drift {
+@keyframes agent-glide {
   0%, 100% {
-    transform: scale(1) translateY(0);
-    opacity: 0.35;
+    transform: translate(0px, 0px);
   }
-  50% {
-    transform: scale(1.03) translateY(-10px);
-    opacity: 0.65;
+  40% {
+    transform: translate(44px, -28px);
   }
-}
-
-@keyframes circuit-glow {
-  0%, 100% {
-    opacity: 0.35;
-    filter: drop-shadow(0 0 2px oklch(0.68 0.22 285 / 0.25));
-  }
-  50% {
-    opacity: 0.8;
-    filter: drop-shadow(0 0 12px oklch(0.68 0.22 285 / 0.75));
+  75% {
+    transform: translate(-18px, 24px);
   }
 }
 
-@keyframes dot-pulse {
-  0%, 100% {
-    opacity: 0.2;
-    transform: scale(1);
+@keyframes spec-flash {
+  0% {
+    opacity: 0.45;
+    transform: translateY(4px);
   }
-  50% {
-    opacity: 0.38;
-    transform: scale(1.015);
+  100% {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-@utility animate-spin-slow {
-  animation: spin-slow 90s linear infinite;
+@utility animate-hero-rise {
+  animation: hero-rise 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-@utility animate-spin-reverse {
-  animation: spin-reverse 75s linear infinite;
+@utility animate-cursor-glide {
+  animation: cursor-glide 9s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
-@utility animate-grid-drift {
-  animation: grid-drift 24s ease-in-out infinite;
+@utility animate-agent-glide {
+  animation: agent-glide 7.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
-@utility animate-topo-drift {
-  animation: topo-drift 18s ease-in-out infinite;
+@utility animate-spec-flash {
+  animation: spec-flash 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-@utility animate-circuit-glow {
-  animation: circuit-glow 8s ease-in-out infinite;
-}
-
-@utility animate-dot-pulse {
-  animation: dot-pulse 12s ease-in-out infinite;
+@media (prefers-reduced-motion: reduce) {
+  .animate-hero-rise,
+  .animate-cursor-glide,
+  .animate-agent-glide,
+  .animate-spec-flash {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
 }

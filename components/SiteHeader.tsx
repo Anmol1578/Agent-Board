@@ -21,13 +21,13 @@ export function SiteHeader() {
   const isLandingPage = pathname === "/";
 
   return (
-    <header className="fixed inset-x-0 top-0 z-20 flex h-18 items-center justify-between border-b border-white/6 bg-background/70 px-6 backdrop-blur-md md:px-10">
+    <header className="fixed inset-x-0 top-0 z-20 flex h-18 items-center justify-between border-b border-border bg-white/95 px-6 backdrop-blur-md md:px-10">
       <Link
         href={isSignedIn && !isLandingPage ? "/dashboard" : "/"}
         className="flex items-center"
       >
         <Image
-          src="/brand/logo-navbar-purple.png"
+          src="/brand/logo-navbar.png"
           alt="Agent-Board"
           width={314}
           height={160}
@@ -38,8 +38,8 @@ export function SiteHeader() {
 
       {isLandingPage && (
         <nav className="hidden items-center gap-8 text-sm text-muted-foreground md:flex">
-          <Link href="#product" className="transition-colors hover:text-foreground">
-            Product
+          <Link href="#top" className="transition-colors hover:text-foreground">
+            Workspace
           </Link>
           <Link href="#how-it-works" className="transition-colors hover:text-foreground">
             How it works

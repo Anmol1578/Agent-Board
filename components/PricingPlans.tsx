@@ -113,10 +113,10 @@ export function PricingPlans({ onCheckoutStart, highlightedPlan = PLAN_KEYS.PRO 
         return (
           <div
             key={tier.planKey}
-            className={`relative flex flex-col justify-between rounded-xl p-6 backdrop-blur-xl transition-all duration-200 ${
+            className={`relative flex flex-col justify-between rounded-xl p-6 transition-all duration-200 ${
               isSelected
-                ? "border-2 border-primary bg-[#131018] shadow-[0_0_35px_-5px_oklch(0.68_0.22_285/0.25)] ring-1 ring-primary/40"
-                : "border border-white/8 bg-[#0d0c0f]/90 hover:border-white/20 hover:bg-[#111015]"
+                ? "border-2 border-[#111111] bg-white shadow-studio ring-1 ring-[#111111]/10"
+                : "border border-[#e2e2e0] bg-white hover:border-[#a3a3a0] hover:shadow-md"
             }`}
           >
             {isSelected && (
@@ -145,7 +145,7 @@ export function PricingPlans({ onCheckoutStart, highlightedPlan = PLAN_KEYS.PRO 
                 </span>
               </div>
 
-              <ul className="space-y-2.5 border-t border-white/6 pt-4 mb-6">
+              <ul className="space-y-2.5 border-t border-[#e5e5e3] pt-4 mb-6">
                 {tier.features.map((feat) => (
                   <li key={feat} className="flex items-start gap-2 text-xs text-muted-foreground">
                     <Check className="size-3.5 shrink-0 text-primary mt-0.5" />
@@ -161,8 +161,8 @@ export function PricingPlans({ onCheckoutStart, highlightedPlan = PLAN_KEYS.PRO 
               variant={isSelected ? "default" : "outline"}
               className={`w-full font-medium h-9 cursor-pointer gap-2 ${
                 isSelected
-                  ? "bg-primary text-primary-foreground hover:bg-primary/85 shadow-md shadow-primary/20"
-                  : "border-white/10 hover:bg-white/5"
+                  ? "bg-[#111111] text-white hover:bg-[#2a2a2a]"
+                  : "border-[#d4d4d2] bg-white hover:bg-[#f5f5f4]"
               }`}
             >
               {isLoading ? (

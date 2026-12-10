@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Check, Sparkles, Loader2, CreditCard } from "lucide-react";
 import { SignUpButton, Show, useClerk, useUser, PricingTable } from "@clerk/nextjs";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { BracketPhrase, SectionHeader } from "@/components/landing/SectionHeader";
 import {
   Dialog,
   DialogContent,
@@ -227,10 +228,10 @@ export function PricingSection() {
     return (
       <div
         key={tier.name}
-        className={`relative flex flex-col justify-between rounded-xl p-8 backdrop-blur-xl transition-all duration-200 ${
+        className={`relative flex flex-col justify-between rounded-xl p-8 transition-all duration-200 ${
           tier.highlighted
-            ? "border-2 border-primary bg-[#131018] shadow-[0_0_40px_-5px_oklch(0.68_0.22_285/0.3)] ring-1 ring-primary/40"
-            : "border border-white/8 bg-[#0d0c0f]/80 hover:border-white/20 hover:bg-[#111015]"
+            ? "border-2 border-[#111111] bg-white shadow-studio ring-1 ring-[#111111]/10"
+            : "border border-[#e2e2e0] bg-white hover:border-[#a3a3a0] hover:shadow-md"
         }`}
       >
         {tier.highlighted && (
@@ -268,7 +269,7 @@ export function PricingSection() {
           )}
 
           {/* Feature List */}
-          <ul className="space-y-3 border-t border-white/6 pt-6 mb-8">
+          <ul className="space-y-3 border-t border-[#e5e5e3] pt-6 mb-8">
             {tier.features.map((feat) => (
               <li key={feat} className="flex items-start gap-2.5 text-xs text-muted-foreground">
                 <Check className="size-4 shrink-0 text-primary mt-0.5" />
@@ -286,8 +287,8 @@ export function PricingSection() {
                 variant={tier.highlighted ? "default" : "outline"}
                 className={`w-full font-medium h-10 cursor-pointer ${
                   tier.highlighted
-                    ? "bg-primary text-primary-foreground hover:bg-primary/85 shadow-lg shadow-primary/20"
-                    : "border-white/10 hover:bg-white/5"
+                    ? "bg-[#111111] text-white hover:bg-[#2a2a2a]"
+                    : "border-[#d4d4d2] bg-white hover:bg-[#f5f5f4]"
                 }`}
               >
                 {tier.cta}
@@ -300,7 +301,7 @@ export function PricingSection() {
               <Button
                 asChild
                 variant="outline"
-                className="w-full font-medium h-10 border-white/10 hover:bg-white/5 cursor-pointer"
+                className="w-full font-medium h-10 border-[#d4d4d2] bg-white hover:bg-[#f5f5f4] cursor-pointer"
               >
                 <Link href="/dashboard">Go to Workspace</Link>
               </Button>
@@ -311,8 +312,8 @@ export function PricingSection() {
                 variant={tier.highlighted ? "default" : "outline"}
                 className={`w-full font-medium h-10 cursor-pointer gap-2 ${
                   tier.highlighted
-                    ? "bg-primary text-primary-foreground hover:bg-primary/85 shadow-lg shadow-primary/20"
-                    : "border-white/10 hover:bg-white/5"
+                    ? "bg-[#111111] text-white hover:bg-[#2a2a2a]"
+                    : "border-[#d4d4d2] bg-white hover:bg-[#f5f5f4]"
                 }`}
               >
                 {isLoading ? (
@@ -335,20 +336,17 @@ export function PricingSection() {
   };
 
   return (
-    <section id="pricing" className="relative py-20 md:py-32 px-4 sm:px-6 max-w-7xl mx-auto z-10 border-t border-white/6">
+    <section id="pricing" className="relative py-20 md:py-28 px-6 md:px-10 max-w-7xl mx-auto z-10 border-t border-border">
       {/* Section Header */}
-      <div className="flex flex-col items-center text-center mb-12">
-        <div className="inline-flex items-center gap-2 rounded-md border border-white/10 bg-white/[0.03] px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-primary mb-3 shadow-[0_0_15px_-3px_oklch(0.68_0.22_285/0.25)]">
-          <span>◆</span>
-          <span>Transparent Plans & Billing</span>
-        </div>
-        <h2 className="font-heading text-3xl sm:text-5xl font-bold tracking-tight text-foreground max-w-3xl leading-tight mb-4">
-          Simple, predictable pricing for builders
-        </h2>
-        <p className="max-w-2xl text-muted-foreground text-sm sm:text-base leading-relaxed">
-          Design architectures on canvas, synthesize living specs, and orchestrate agent execution with zero hidden fees. Powered securely by Clerk Billing.
-        </p>
-      </div>
+      <SectionHeader
+        className="mb-10"
+        title={
+          <>
+            Simple, predictable <BracketPhrase>pricing</BracketPhrase> for builders
+          </>
+        }
+        description="Start free with 3 workspaces and 5 prompts per month. Upgrade via Clerk Billing when your team scales."
+      />
 
       {/* Billing Switcher with shadcn Tabs */}
       <Tabs
@@ -360,19 +358,19 @@ export function PricingSection() {
         }}
         className="w-full flex flex-col items-center"
       >
-        <TabsList className="mb-12 border border-white/10 bg-black/60 p-1 backdrop-blur-md rounded-xl h-auto">
+        <TabsList className="mb-12 border border-border bg-secondary/90 p-1 backdrop-blur-md rounded-xl h-auto">
           <TabsTrigger
             value="monthly"
-            className="px-5 py-2 font-mono text-xs font-medium rounded-lg cursor-pointer transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md data-[state=active]:shadow-primary/25"
+            className="px-5 py-2 font-mono text-xs font-medium rounded-lg cursor-pointer transition-all text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm"
           >
             Monthly billing
           </TabsTrigger>
           <TabsTrigger
             value="annual"
-            className="px-5 py-2 font-mono text-xs font-medium rounded-lg cursor-pointer transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md data-[state=active]:shadow-primary/25 gap-2"
+            className="px-5 py-2 font-mono text-xs font-medium rounded-lg cursor-pointer transition-all text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm gap-2"
           >
             <span>Annual billing</span>
-            <span className="rounded-full bg-emerald-500/20 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold text-emerald-400 uppercase tracking-wider">
+            <span className="rounded-full bg-[#111111]/10 border border-[#111111]/20 px-2 py-0.5 text-[10px] font-bold text-[#111111] uppercase tracking-wider">
               Save 20%
             </span>
           </TabsTrigger>
@@ -410,10 +408,10 @@ export function PricingSection() {
 
       {/* Clerk Billing Checkout Dialog Modal */}
       <Dialog open={isCheckoutModalOpen} onOpenChange={setIsCheckoutModalOpen}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-[#0d0c0f] border-white/10 text-foreground p-6 sm:p-8">
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-white border-[#e2e2e0] text-foreground p-6 sm:p-8 shadow-studio">
           <DialogHeader className="mb-4">
             <DialogTitle className="font-heading text-2xl font-bold flex items-center gap-2">
-              <CreditCard className="size-5 text-primary" />
+              <CreditCard className="size-5 text-[#111111]" />
               <span>Complete Your Upgrade with Clerk</span>
             </DialogTitle>
             <DialogDescription className="text-xs sm:text-sm text-muted-foreground">
@@ -421,7 +419,7 @@ export function PricingSection() {
             </DialogDescription>
           </DialogHeader>
 
-          <div className="clerk-modal-pricing-wrapper rounded-xl border border-white/8 bg-black/40 p-4">
+          <div className="clerk-modal-pricing-wrapper rounded-xl border border-[#e2e2e0] bg-[#f5f5f4] p-4">
             <PricingTable
               for="user"
               highlightedPlan={selectedPlanKey}

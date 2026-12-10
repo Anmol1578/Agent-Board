@@ -8,15 +8,7 @@ import { LandingFooter } from "@/components/landing/LandingFooter";
 
 export default function Home() {
   return (
-    <div className="relative min-h-screen bg-background text-foreground overflow-x-hidden">
-      {/* 
-        All 5 textures from public/textures combined in one layered canvas with motion:
-        1. circuit-nodes.svg (pulsing neural paths & amber nodes)
-        2. cyber-grid.svg (drifting telemetry coordinate matrix)
-        3. dot-matrix.svg (subtle breathing canvas dot matrix)
-        4. orbital-rings.svg (continuous slow celestial rotation)
-        5. topo.svg (undulating elevation contours & amber glow mask)
-      */}
+    <div className="relative min-h-screen bg-background text-foreground overflow-x-hidden container-lines">
       <TextureBackground />
 
       <main className="relative z-10 flex flex-col">
@@ -26,14 +18,14 @@ export default function Home() {
         {/* How It Works Architecture Pipeline */}
         <HowItWorksSection />
 
-        {/* Transparent Compute & BYOC Pricing */}
+        {/* Pricing */}
         <PricingSection />
 
         {/* Closing Call to Action */}
         <CtaSection />
       </main>
 
-      {/* Global Developer Footer */}
+      {/* Footer */}
       <LandingFooter />
     </div>
   );
