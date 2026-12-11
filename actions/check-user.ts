@@ -9,23 +9,28 @@ export async function checkUser() {
   const clerkUser = await currentUser();
   if (!clerkUser) return null;
 
-  const existing = await prisma.user.findUnique({
-    where: { clerkId: clerkUser.id },
-  });
+  try {
+    const existing = await prisma.user.findUnique({
+      where: { clerkId: clerkUser.id },
+    });
 
-  if (existing) return existing;
+    if (existing) return existing;
 
-  const email = clerkUser.emailAddresses[0]?.emailAddress;
-  if (!email) return null;
+    const email = clerkUser.emailAddresses[0]?.emailAddress;
+    if (!email) return null;
 
-  return prisma.user.create({
-    data: {
-      clerkId: clerkUser.id,
-      email,
-      name:
-        `${clerkUser.firstName ?? ""} ${clerkUser.lastName ?? ""}`.trim() ||
-        null,
-      imageUrl: clerkUser.imageUrl,
-    },
-  });
+    return await prisma.user.create({
+      data: {
+        clerkId: clerkUser.id,
+        email,
+        name:
+          `${clerkUser.firstName ?? ""} ${clerkUser.lastName ?? ""}`.trim() ||
+          null,
+        imageUrl: clerkUser.imageUrl,
+      },
+    });
+  } catch (err) {
+    console.warn("Could not sync user with database:", err);
+    return null;
+  }
 }

@@ -1,12 +1,17 @@
 import React from "react";
 import Link from "next/link";
 
+async function CopyrightYear() {
+  "use cache";
+  return <>{new Date().getFullYear()}</>;
+}
+
 export function LandingFooter() {
   return (
     <footer className="relative border-t border-border py-8 px-4 sm:px-6 z-10 text-xs font-mono text-muted-foreground bg-white">
       <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
         <div>
-          © {new Date().getFullYear()} Agent-Board. All rights reserved.
+          © <CopyrightYear /> Agent-Board. All rights reserved.
         </div>
 
         <div className="flex flex-wrap items-center gap-6 text-[12px]">

@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Check, Sparkles, Loader2, CreditCard } from "lucide-react";
 import { SignUpButton, Show, useClerk, useUser, PricingTable } from "@clerk/nextjs";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { BracketPhrase, SectionHeader } from "@/components/landing/SectionHeader";
 import {
   Dialog,
@@ -33,7 +32,6 @@ export function PricingSection() {
   const clerk = useClerk();
   const { isSignedIn } = useUser();
 
-  const [billingCadence, setBillingCadence] = useState<"monthly" | "annual">("monthly");
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
   const [isCheckoutModalOpen, setIsCheckoutModalOpen] = useState(false);
   const [selectedPlanKey, setSelectedPlanKey] = useState<string>("pro_builder");
@@ -96,64 +94,6 @@ export function PricingSection() {
     },
   ];
 
-  const annualTiers: PricingTier[] = [
-    {
-      name: "Free",
-      planKey: "free_user",
-      price: "$0",
-      cadence: "forever free",
-      description: "For individual builders exploring visual architecture design and living spec drafting.",
-      features: [
-        "5 AI Agent prompts per month",
-        "Up to 3 active project workspaces",
-        "Live collaboration on docs & canvas",
-        "Interactive tldraw & BlockNote editor",
-        "Standard community exports (Markdown / JSON)",
-      ],
-      cta: "Start building free",
-      highlighted: false,
-    },
-    {
-      name: "Pro Builder",
-      planKey: "pro_builder",
-      price: "$12",
-      cadence: "per month",
-      billingNote: "Billed annually ($144/yr) · Save $36",
-      description: "For engineers and builders shipping production software with agent-assisted workflows.",
-      features: [
-        "200 AI Agent prompts per month",
-        "Unlimited project workspaces",
-        "Voice input & natural dictation",
-        "Public share links for live specs",
-        "High-resolution PDF & canvas export",
-        "Real-time multiplayer collaboration",
-        "Priority agent synthesis queue",
-      ],
-      cta: "Upgrade to Pro",
-      highlighted: true,
-    },
-    {
-      name: "Enterprise",
-      planKey: "enterprise",
-      price: "$79",
-      cadence: "per month",
-      billingNote: "Billed annually ($948/yr) · Save $240",
-      description: "For engineering teams and scaling organizations building complex systems with AI agents.",
-      features: [
-        "800 AI Agent prompts per month",
-        "Unlimited project workspaces",
-        "Voice input with multi-turn prompt refinement",
-        "Public share links & interactive view-only decks",
-        "High-resolution PDF, SVG & JSON exports",
-        "Live multiplayer collaboration & team permissions",
-        "Dedicated agent throughput & priority compute",
-        "Direct founder support & architecture reviews",
-      ],
-      cta: "Get Enterprise",
-      highlighted: false,
-    },
-  ];
-
   // Clerk Upgrade Action Handler
   const handleUpgradeAction = async (tier: PricingTier) => {
     if (tier.planKey === "free_user") {
@@ -186,7 +126,7 @@ export function PricingSection() {
           if (matched && typeof anyClerk.__internal_openCheckout === "function") {
             anyClerk.__internal_openCheckout({
               planId: matched.id,
-              planPeriod: billingCadence === "annual" ? "annual" : "month",
+              planPeriod: "month",
               newSubscriptionRedirectUrl: "/dashboard",
             });
             setLoadingPlan(null);
@@ -202,7 +142,7 @@ export function PricingSection() {
         try {
           anyClerk.__internal_openCheckout({
             planId: tier.planKey,
-            planPeriod: billingCadence === "annual" ? "annual" : "month",
+            planPeriod: "month",
             newSubscriptionRedirectUrl: "/dashboard",
           });
           setLoadingPlan(null);
@@ -339,7 +279,7 @@ export function PricingSection() {
     <section id="pricing" className="relative py-20 md:py-28 px-6 md:px-10 max-w-7xl mx-auto z-10 border-t border-border">
       {/* Section Header */}
       <SectionHeader
-        className="mb-10"
+        className="mb-12"
         title={
           <>
             Simple, predictable <BracketPhrase>pricing</BracketPhrase> for builders
@@ -348,46 +288,10 @@ export function PricingSection() {
         description="Start free with 3 workspaces and 5 prompts per month. Upgrade via Clerk Billing when your team scales."
       />
 
-      {/* Billing Switcher with shadcn Tabs */}
-      <Tabs
-        defaultValue="monthly"
-        onValueChange={(val) => {
-          if (val === "monthly" || val === "annual") {
-            setBillingCadence(val);
-          }
-        }}
-        className="w-full flex flex-col items-center"
-      >
-        <TabsList className="mb-12 border border-border bg-secondary/90 p-1 backdrop-blur-md rounded-xl h-auto">
-          <TabsTrigger
-            value="monthly"
-            className="px-5 py-2 font-mono text-xs font-medium rounded-lg cursor-pointer transition-all text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm"
-          >
-            Monthly billing
-          </TabsTrigger>
-          <TabsTrigger
-            value="annual"
-            className="px-5 py-2 font-mono text-xs font-medium rounded-lg cursor-pointer transition-all text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm gap-2"
-          >
-            <span>Annual billing</span>
-            <span className="rounded-full bg-[#111111]/10 border border-[#111111]/20 px-2 py-0.5 text-[10px] font-bold text-[#111111] uppercase tracking-wider">
-              Save 20%
-            </span>
-          </TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="monthly" className="w-full">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
-            {monthlyTiers.map((tier) => renderPricingCard(tier))}
-          </div>
-        </TabsContent>
-
-        <TabsContent value="annual" className="w-full">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
-            {annualTiers.map((tier) => renderPricingCard(tier))}
-          </div>
-        </TabsContent>
-      </Tabs>
+      {/* Monthly Pricing Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
+        {monthlyTiers.map((tier) => renderPricingCard(tier))}
+      </div>
 
       {/* Subscribed User Clerk Portal Shortcut */}
       {isSignedIn && (
