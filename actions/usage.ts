@@ -35,7 +35,8 @@ export async function getActivePromptUsage(): Promise<PromptUsage | null> {
       },
     });
   } catch (err) {
-    console.warn("Could not query prompt usage count:", err);
+    const reason = err instanceof Error ? err.message.split("\n").find((l) => l.includes("Database error") || l.includes("ENOTFOUND")) ?? err.message : String(err);
+    console.warn("Could not query prompt usage count:", reason);
   }
 
   return {
@@ -66,7 +67,8 @@ export async function recordPromptUsage(workspaceId?: string) {
       },
     });
   } catch (err) {
-    console.warn("Could not record agent prompt usage:", err);
+    const reason = err instanceof Error ? err.message.split("\n").find((l) => l.includes("Database error") || l.includes("ENOTFOUND")) ?? err.message : String(err);
+    console.warn("Could not record agent prompt usage:", reason);
     return null;
   }
 }

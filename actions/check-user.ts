@@ -30,7 +30,8 @@ export async function checkUser() {
       },
     });
   } catch (err) {
-    console.warn("Could not sync user with database:", err);
+    const reason = err instanceof Error ? err.message.split("\n").find((l) => l.includes("Database error") || l.includes("ENOTFOUND")) ?? err.message : String(err);
+    console.warn("Could not sync user with database:", reason);
     return null;
   }
 }
