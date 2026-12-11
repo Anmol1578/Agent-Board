@@ -164,3 +164,44 @@ export async function getEntitlements(ownerId: string): Promise<PlanEntitlements
     voiceInput: hasVoiceInput,
   };
 }
+
+export async function getPromptUsage(ownerId: string) {
+  const entitlements = await getEntitlements(ownerId);
+  const now = new Date();
+  const startOfMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+
+  let used = 0;
+  try {
+    used = await prisma.agentPrompt.count({
+      where: {
+        ownerId,
+        createdAt: { gte: startOfMonth },
+      },
+    });
+  } catch (err) {
+    const reason = err instanceof Error ? err.message : String(err);
+    console.warn("Could not query prompt usage:", reason);
+  }
+
+  return { used, limit: entitlements.promptLimit };
+}
+
+export async function recordPrompt(
+  ownerId: string,
+  userId: string,
+  workspaceId?: string
+) {
+  try {
+    return await prisma.agentPrompt.create({
+      data: {
+        ownerId,
+        userId,
+        workspaceId: workspaceId ?? null,
+      },
+    });
+  } catch (err) {
+    const reason = err instanceof Error ? err.message : String(err);
+    console.warn("Could not record prompt:", reason);
+    return null;
+  }
+}
