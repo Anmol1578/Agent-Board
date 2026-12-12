@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useUser } from "@clerk/nextjs";
 import {
   Tldraw,
@@ -104,6 +104,17 @@ export function CanvasEditor({
   }, [userId, userName]);
 
   const store = useCanvasSync({ roomId: `agent-board-${workspaceId}`, users });
+  const [timedOut, setTimedOut] = useState(false);
+
+  // If the remote sync server (e.g. demo.tldraw.xyz) is unreachable or rate-limited
+  // in production, fall back to a local Postgres-backed canvas instead of staying blank.
+  useEffect(() => {
+    if (store.status !== "loading") return;
+    const timer = setTimeout(() => setTimedOut(true), 4500);
+    return () => clearTimeout(timer);
+  }, [store.status]);
+
+  const useLocalFallback = store.status === "error" || (store.status === "loading" && timedOut);
 
   const handleMount = (editor: Editor) => {
     setCanvasEditor(editor);
@@ -150,16 +161,28 @@ export function CanvasEditor({
   };
 
   return (
-    <div className="isolate h-full [&_.tlui-main-toolbar--vertical]:top-4!">
-      <Tldraw
-        store={store}
-        user={currentUser}
-        onMount={handleMount}
-        components={components}
-        colorScheme="light"
-        shapeUtils={shapeUtils}
-        licenseKey={process.env.NEXT_PUBLIC_TLDRAW_LICENSE_KEY}
-      />
+    <div className="isolate relative h-full w-full [&_.tlui-main-toolbar--vertical]:top-4!">
+      {useLocalFallback ? (
+        <Tldraw
+          snapshot={initialSnapshot ?? undefined}
+          user={currentUser}
+          onMount={handleMount}
+          components={components}
+          colorScheme="light"
+          shapeUtils={shapeUtils}
+          licenseKey={process.env.NEXT_PUBLIC_TLDRAW_LICENSE_KEY}
+        />
+      ) : (
+        <Tldraw
+          store={store}
+          user={currentUser}
+          onMount={handleMount}
+          components={components}
+          colorScheme="light"
+          shapeUtils={shapeUtils}
+          licenseKey={process.env.NEXT_PUBLIC_TLDRAW_LICENSE_KEY}
+        />
+      )}
     </div>
   );
 }
