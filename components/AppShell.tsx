@@ -25,13 +25,7 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
 // Wraps usePathname() in Suspense for Next.js 16 Cache Components compatibility.
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense
-      fallback={
-        <UpgradeDialogProvider>
-          <div className="flex flex-1 flex-col">{children}</div>
-        </UpgradeDialogProvider>
-      }
-    >
+    <Suspense fallback={<div className="flex flex-1 flex-col bg-[#f5f5f4]" />}>
       <AppShellInner>{children}</AppShellInner>
     </Suspense>
   );
