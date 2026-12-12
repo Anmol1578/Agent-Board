@@ -14,9 +14,9 @@ import { submitOnEnter } from "@/lib/utils";
 const MAX_NAME_LENGTH = 48;
 
 const EXAMPLE_PROMPTS = [
-  "Design a blog database and document each table",
-  "Map out a user onboarding flow",
-  "Plan the architecture for a chat app",
+  "Design a SaaS billing database with plans, seats, and invoices",
+  "Map out an OAuth2 authentication and token refresh flow",
+  "Architect a multi-agent RAG pipeline with vector search",
 ];
 
 function nameFromPrompt(prompt: string) {
@@ -51,7 +51,7 @@ export function DashboardPrompt() {
         What are we planning today?
       </h1>
       <p className="mt-2 text-sm sm:text-base text-[#6b6b6a]">
-        Describe it, and Agent-Board drafts the living doc and canvas for you.
+        Turn any idea into a structured architecture diagram and synced engineering spec.
       </p>
 
       <div className="mx-auto mt-7 max-w-3xl rounded-2xl border border-[#dcdcd9] bg-white p-3 text-left shadow-sm transition focus-within:border-[#111111] focus-within:ring-2 focus-within:ring-[#111111]/10">
@@ -59,7 +59,7 @@ export function DashboardPrompt() {
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
           onKeyDown={submitOnEnter(handleSubmit)}
-          placeholder="e.g. Design the database for a food delivery app and document it"
+          placeholder="e.g. Architect a real-time analytics pipeline with Kafka, ClickHouse, and API specs"
           rows={2}
           disabled={busy}
           autoFocus

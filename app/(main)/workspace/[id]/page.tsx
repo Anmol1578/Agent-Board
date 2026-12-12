@@ -67,7 +67,7 @@ async function WorkspaceContent({
                 alt="Back to dashboard"
                 width={24}
                 height={24}
-                className="size-6 rounded-sm"
+                className="h-6 w-auto rounded-sm"
               />
             </Link>
             <EditableWorkspaceName workspaceId={id} initialName={workspace.name} />

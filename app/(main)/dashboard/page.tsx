@@ -50,10 +50,22 @@ async function DashboardContent() {
     .slice(0, RECENT_COUNT);
 
   return (
-    <div className="flex-1 w-full bg-[#f5f5f4] px-6 py-8 md:px-10">
-      <DashboardPrompt />
+    <div className="relative flex-1 w-full bg-[#f5f5f4] px-6 py-8 md:px-10 overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 opacity-[0.18] invert bg-no-repeat bg-cover bg-center"
+        style={{
+          backgroundImage: "url('/textures/topo.svg')",
+          maskImage:
+            "radial-gradient(ellipse at center, black 45%, transparent 95%)",
+          WebkitMaskImage:
+            "radial-gradient(ellipse at center, black 45%, transparent 95%)",
+        }}
+      />
+      <div className="relative z-10">
+        <DashboardPrompt />
 
-      <section className="mx-auto max-w-6xl">
+        <section className="mx-auto max-w-6xl">
         <div className="mb-4 flex items-end justify-between gap-4">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-wider text-[#6b6b6a]">
@@ -103,7 +115,8 @@ async function DashboardContent() {
         ) : (
           <RecentWorkspaces workspaces={recent} />
         )}
-      </section>
+        </section>
+      </div>
     </div>
   );
 }

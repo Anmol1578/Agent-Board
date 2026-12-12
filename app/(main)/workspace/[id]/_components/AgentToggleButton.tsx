@@ -49,7 +49,7 @@ export function AgentToggleButton({
               alt=""
               width={16}
               height={16}
-              className="size-4 rounded-xs invert"
+              className="h-4 w-auto rounded-xs invert"
             />
             Ask Agent
           </>

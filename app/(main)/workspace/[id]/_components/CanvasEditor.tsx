@@ -29,7 +29,7 @@ import { snapArrowBindingToRow } from "@/components/EntityTable/snapArrowToRow";
 import { useWorkspaceEditors } from "@/components/WorkspaceEditorsContext";
 import { colorForUser } from "@/lib/utils";
 
-const SAVE_DEBOUNCE_MS = 1000;
+const SAVE_DEBOUNCE_MS = 2500;
 const shapeUtils = [EntityTableShapeUtil];
 const SYNC_URL = process.env.NEXT_PUBLIC_TLDRAW_SYNC_URL;
 const syncShapeUtils = [...defaultShapeUtils, ...shapeUtils];
@@ -111,10 +111,11 @@ export function CanvasEditor({
       editor.loadSnapshot(initialSnapshot);
     }
 
-    editor.store.listen(
+    const unsubDoc = editor.store.listen(
       () => {
         if (saveTimeout.current) clearTimeout(saveTimeout.current);
         saveTimeout.current = setTimeout(() => {
+          saveTimeout.current = null;
           const plainSnapshot = JSON.parse(
             JSON.stringify(editor.getSnapshot())
           ) as Prisma.InputJsonValue;
@@ -126,7 +127,7 @@ export function CanvasEditor({
       { source: "user", scope: "document" }
     );
 
-    editor.store.listen(
+    const unsubBinding = editor.store.listen(
       (entry) => {
         for (const record of Object.values(entry.changes.added)) {
           if (record.typeName === "binding" && record.type === "arrow") {
@@ -137,7 +138,15 @@ export function CanvasEditor({
       { source: "user", scope: "all" }
     );
 
-    return () => setCanvasEditor(null);
+    return () => {
+      unsubDoc();
+      unsubBinding();
+      if (saveTimeout.current) {
+        clearTimeout(saveTimeout.current);
+        saveTimeout.current = null;
+      }
+      setCanvasEditor(null);
+    };
   };
 
   return (
