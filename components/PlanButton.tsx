@@ -41,26 +41,40 @@ export function PlanButton({
   // Refetch when switching between the personal account and an org, and after agent prompt events.
   useEffect(() => {
     let cancelled = false;
-    const load = () => {
+    let inFlight = false;
+    let lastLoadedAt = 0;
+
+    const load = (force = false) => {
+      const now = Date.now();
+      if (inFlight) return;
+      if (!force && now - lastLoadedAt < 2000) return;
+      inFlight = true;
       getActivePromptUsage()
         .then((next) => {
-          if (!cancelled) setUsage(next);
+          if (!cancelled) {
+            setUsage(next);
+            lastLoadedAt = Date.now();
+          }
         })
         .catch((err) => {
           console.warn("Failed to load prompt usage:", err);
+        })
+        .finally(() => {
+          inFlight = false;
         });
     };
 
-    load();
+    const handleRefresh = () => load(true);
+    load(true);
 
     USAGE_CHANGED_EVENTS.forEach((evt) =>
-      window.addEventListener(evt, load),
+      window.addEventListener(evt, handleRefresh),
     );
 
     return () => {
       cancelled = true;
       USAGE_CHANGED_EVENTS.forEach((evt) =>
-        window.removeEventListener(evt, load),
+        window.removeEventListener(evt, handleRefresh),
       );
     };
   }, [orgId]);

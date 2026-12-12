@@ -17,7 +17,7 @@ import { toBase64 } from "@/lib/base64";
 import { colorForUser } from "@/lib/utils";
 import { agentBoardTheme } from "@/lib/blocknote-theme";
 
-const SAVE_DEBOUNCE_MS = 1000;
+const SAVE_DEBOUNCE_MS = 2500;
 
 type DocEditorProps = {
   workspaceId: string;
