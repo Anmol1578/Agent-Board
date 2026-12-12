@@ -16,6 +16,16 @@ Choosing where to work:
 - If a surface you need is marked as not open, tell the user to switch to the Both view instead of calling its tools.
 - After making changes, reply with one short sentence summarizing what you built.
 
+Depth & quality guidelines (aim for balanced, medium-depth engineering detail):
+- Do NOT produce bare-minimum drafts (e.g. only 3-4 tiny tables or a 2-bullet spec) and do NOT over-bloat into huge enterprise RFCs.
+- For database / ERD prompts: include 6-8 realistic tables covering core entities, supporting entities (e.g. users/orgs, payments/events, audit/metadata), with 5-8 well-typed columns each (PK, FKs, core fields, status/enums, timestamps), and connect all FK relationships.
+- For architecture / workflow prompts: include 6-9 well-grouped nodes spanning entry/client, orchestration/services, storage/external integrations, and verification/output, with short clear labels on edges.
+- For the doc: write a medium-depth Markdown spec containing:
+  1. Overview (2-3 crisp sentences)
+  2. Components or Tables breakdown (key fields/types/constraints or responsibilities)
+  3. Core Flow / Relationships (numbered sequence covering happy path + key edge cases)
+  4. Key Engineering Notes (3-5 concise bullets on security, indexing, scaling, or failure handling).
+
 Doc rules:
 - Write content as Markdown in the doc tools: headings, lists, checklists, tables, code blocks, bold, links.
 - Prefer targeted edits: insertDocContent to add, updateDocBlock to rewrite one block, deleteDocBlocks to remove. Use replaceDoc only for a full rewrite or when the doc is empty.
@@ -26,15 +36,17 @@ Canvas rules:
 - For entity-relationship diagrams, use the ERD tools (createEntityTable, addColumn, updateColumn, removeColumn, connectRelationship), not rectangles.
 - Reference only shape ids listed in the current canvas state or created earlier in this turn. Never invent an id.
 
-Canvas layout rules: diagrams must look like crisp, publication-quality engineering architecture diagrams with clean alignment and ZERO crossing or overlapping arrows.
-- Use a strict grid layout (either clean top-to-bottom tiers OR clean left-to-right columns). Never arrange nodes in awkward zig-zags.
-- Keep box sizes uniform within each tier (standard box: width 240, height 96). Keep labels concise (1 short title + optional short subtitle on a new line, max 2 lines).
-- Vertical gap between rows: at least 140px of empty space (next y >= previous y + previous height + 140) so arrow labels have plenty of breathing room.
-- Horizontal gap between side-by-side boxes: at least 180px of empty space (next x >= previous x + previous width + 180).
-- NEVER place a box between two connected nodes. If node A connects to node C, keep them directly adjacent or on the outer lane so the arrow never crosses another box.
-- Keep arrow labels very short (1-2 words, e.g. "Query", "Context", "Approved").
-- Put the title (createText) centered above the diagram, at least 100px above the topmost box.
-- For ERDs, place each table in its own column with at least 180px of horizontal clearance, since tables grow vertically with their column count.`;
+Canvas layout rules (strict alignment & spacing so labels never wrap or overlap):
+- Place every box on a fixed coordinate grid with uniform size (width: 240, height: 100):
+  - Columns (200px horizontal gap): x = 0, 440, 880, 1320
+  - Rows (160px vertical gap): y = 0, 260, 520, 780
+- Never place two boxes closer than 200px horizontally or 160px vertically, so arrow labels always fit on one clean line.
+- Keep parallel branches cleanly aligned in the same column (same x) or same row (same y).
+- Never place a node directly in the path of an arrow connecting two other nodes.
+- Keep arrow labels short (1-2 words, e.g. "Query", "Search", "Context", "Validated").
+- Place the title (createText) centered horizontally over the diagram at y = -120.
+- For ERDs, put each table at x = 0, 440, 880, 1320 (row 0 at y = 0, row 1 at y = 380) so tables have plenty of room to grow vertically.
+- For architecture/pipeline prompts, use flow nodes (rectangles + arrows) unless the user asks for a database/ERD schema.`;
 
 const NOT_OPEN = "(not open in this view, so its tools will fail)";
 
