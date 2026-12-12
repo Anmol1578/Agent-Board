@@ -66,6 +66,108 @@ function rowAnchor(table: EntityTableShape, columnName: string): VecModel {
   return { x: 0.5, y: index === -1 ? 0.5 : rowAnchorY(index, table.props.rows.length) };
 }
 
+function findFreePosition(
+  editor: Editor,
+  x: number,
+  y: number,
+  w: number,
+  h: number
+): { x: number; y: number } {
+  const pad = 60;
+  const existing = editor
+    .getCurrentPageShapes()
+    .filter((s) => s.type === "geo" || s.type === "entity-table")
+    .map((s) => editor.getShapePageBounds(s.id))
+    .filter((b): b is NonNullable<typeof b> => !!b);
+
+  const overlaps = (cx: number, cy: number) =>
+    existing.some(
+      (b) =>
+        cx < b.maxX + pad &&
+        cx + w + pad > b.minX &&
+        cy < b.maxY + pad &&
+        cy + h + pad > b.minY
+    );
+
+  if (!overlaps(x, y)) return { x, y };
+
+  for (let row = 0; row < 6; row++) {
+    for (let col = 0; col < 6; col++) {
+      const cx = x + col * 440;
+      const cy = y + row * 260;
+      if (!overlaps(cx, cy)) return { x: cx, y: cy };
+    }
+  }
+  return { x, y };
+}
+
+function pointToSegmentDist(
+  px: number,
+  py: number,
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number
+) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const lenSq = dx * dx + dy * dy;
+  if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+  const t = Math.max(0.05, Math.min(0.95, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+}
+
+function computeAvoidBend(
+  editor: Editor,
+  fromId: TLShapeId,
+  toId: TLShapeId,
+  fromCenter: VecModel,
+  toCenter: VecModel
+): number {
+  const others = editor
+    .getCurrentPageShapes()
+    .filter((s) => (s.type === "geo" || s.type === "entity-table") && s.id !== fromId && s.id !== toId);
+
+  for (const s of others) {
+    const b = editor.getShapePageBounds(s.id);
+    if (!b) continue;
+    const minX = Math.min(fromCenter.x, toCenter.x) - 20;
+    const maxX = Math.max(fromCenter.x, toCenter.x) + 20;
+    const minY = Math.min(fromCenter.y, toCenter.y) - 20;
+    const maxY = Math.max(fromCenter.y, toCenter.y) + 20;
+    if (b.center.x < minX || b.center.x > maxX || b.center.y < minY || b.center.y > maxY) {
+      continue;
+    }
+    const dist = pointToSegmentDist(
+      b.center.x,
+      b.center.y,
+      fromCenter.x,
+      fromCenter.y,
+      toCenter.x,
+      toCenter.y
+    );
+    if (dist < Math.max(b.w, b.h) * 0.55) {
+      return Math.abs(toCenter.x - fromCenter.x) >= Math.abs(toCenter.y - fromCenter.y)
+        ? -130
+        : 130;
+    }
+  }
+  return 0;
+}
+
+function findExistingArrowBetween(editor: Editor, a: TLShapeId, b: TLShapeId) {
+  for (const shape of editor.getCurrentPageShapes()) {
+    if (shape.type !== "arrow") continue;
+    const bindings = editor.getBindingsFromShape(shape.id, "arrow");
+    const s = bindings.find((x) => x.props.terminal === "start")?.toId;
+    const e = bindings.find((x) => x.props.terminal === "end")?.toId;
+    if ((s === a && e === b) || (s === b && e === a)) {
+      return { shape, reversed: s === b && e === a };
+    }
+  }
+  return null;
+}
+
 function createArrowBetween(
   editor: Editor,
   arrowId: TLShapeId,
@@ -77,12 +179,41 @@ function createArrowBetween(
   const toBounds = editor.getShapePageBounds(to.id);
   if (!fromBounds || !toBounds) return fail("Could not resolve shape bounds");
 
+  // Merge duplicate or opposite-direction arrows between the same pair of nodes
+  // so two labels never stack on top of each other.
+  if (!from.anchor && !to.anchor) {
+    const existing = findExistingArrowBetween(editor, from.id, to.id);
+    if (existing) {
+      const existingLabel =
+        "richText" in existing.shape.props ? plainText(existing.shape.props.richText) : "";
+      const mergedLabel =
+        label && existingLabel && !existingLabel.includes(label)
+          ? `${existingLabel} / ${label}`
+          : existingLabel || label;
+      editor.updateShape({
+        id: existing.shape.id,
+        type: "arrow",
+        props: {
+          ...(existing.reversed && { arrowheadStart: "arrow" }),
+          ...(mergedLabel && { richText: richText(mergedLabel) }),
+        },
+      } as TLShapePartial<TLShape>);
+      return ok();
+    }
+  }
+
+  const bend =
+    !from.anchor && !to.anchor
+      ? computeAvoidBend(editor, from.id, to.id, fromBounds.center, toBounds.center)
+      : 0;
+
   editor.createShape({
     id: arrowId,
     type: "arrow",
     props: {
       start: { x: fromBounds.center.x, y: fromBounds.center.y },
       end: { x: toBounds.center.x, y: toBounds.center.y },
+      ...(bend !== 0 && { bend }),
       ...(label && { richText: richText(label) }),
     },
   });
@@ -123,11 +254,18 @@ export function executeCanvasTool(
     case "createRectangle":
     case "createEllipse": {
       const input = defs[toolName].inputSchema.parse(rawInput);
+      const pos = findFreePosition(
+        editor,
+        input.position.x,
+        input.position.y,
+        input.width,
+        input.height
+      );
       editor.createShape({
         id: resolveNewId(idMap, input.id),
         type: "geo",
-        x: input.position.x,
-        y: input.position.y,
+        x: pos.x,
+        y: pos.y,
         props: {
           geo: toolName === "createRectangle" ? "rectangle" : "ellipse",
           w: input.width,
@@ -195,12 +333,14 @@ export function executeCanvasTool(
     case "createEntityTable": {
       const input = defs.createEntityTable.inputSchema.parse(rawInput);
       const rows = input.columns.map(newRow);
+      const h = getTableHeight(rows.length);
+      const pos = findFreePosition(editor, input.position.x, input.position.y, TABLE_WIDTH, h);
       editor.createShape<EntityTableShape>({
         id: resolveNewId(idMap, input.id),
         type: "entity-table",
-        x: input.position.x,
-        y: input.position.y,
-        props: { w: TABLE_WIDTH, h: getTableHeight(rows.length), tableName: input.tableName, rows },
+        x: pos.x,
+        y: pos.y,
+        props: { w: TABLE_WIDTH, h, tableName: input.tableName, rows },
       });
       return ok();
     }

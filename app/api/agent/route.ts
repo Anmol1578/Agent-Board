@@ -36,14 +36,16 @@ Canvas rules:
 - For entity-relationship diagrams, use the ERD tools (createEntityTable, addColumn, updateColumn, removeColumn, connectRelationship), not rectangles.
 - Reference only shape ids listed in the current canvas state or created earlier in this turn. Never invent an id.
 
-Canvas layout rules (strict alignment & spacing so labels never wrap or overlap):
+Canvas layout rules (strict alignment, spacing & zero overlap/layering):
 - Place every box on a fixed coordinate grid with uniform size (width: 240, height: 100):
   - Columns (200px horizontal gap): x = 0, 440, 880, 1320
   - Rows (160px vertical gap): y = 0, 260, 520, 780
 - Never place two boxes closer than 200px horizontally or 160px vertically, so arrow labels always fit on one clean line.
+- Occupancy rule: check every position before placing a shape. NEVER place two shapes at the same (x, y) or overlapping coordinates — always pick the next free grid cell.
+- NEVER draw two arrows between the same pair of nodes (e.g. request + response arrows between A and B stack their labels on top of each other). Combine bidirectional traffic into ONE single arrow with a short combined label (e.g. "Auth / Tokens").
+- NEVER connect two non-adjacent nodes in the same row or column through a box sitting between them (e.g. do NOT draw A at x=0 to C at x=880 when B sits at x=440, y=0). Move C to an open lane/row (e.g. y=260) or route through B so no arrow ever crosses over a box or text.
 - Keep parallel branches cleanly aligned in the same column (same x) or same row (same y).
-- Never place a node directly in the path of an arrow connecting two other nodes.
-- Keep arrow labels short (1-2 words, e.g. "Query", "Search", "Context", "Validated").
+- Keep arrow labels short (1-3 words max, e.g. "Query", "Search", "Auth / Tokens", "Verify Token").
 - Place the title (createText) centered horizontally over the diagram at y = -120.
 - For ERDs, put each table at x = 0, 440, 880, 1320 (row 0 at y = 0, row 1 at y = 380) so tables have plenty of room to grow vertically.
 - For architecture/pipeline prompts, use flow nodes (rectangles + arrows) unless the user asks for a database/ERD schema.`;

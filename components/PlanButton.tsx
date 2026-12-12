@@ -13,7 +13,6 @@ type Usage = Awaited<ReturnType<typeof getActivePromptUsage>>;
 
 const USAGE_CHANGED_EVENTS = [
   "agent-board:prompt-usage-changed",
-  "outpost:prompt-usage-changed",
 ];
 
 // Called after an agent response or action, so the header count stays current without a full page reload.
