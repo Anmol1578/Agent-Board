@@ -6,6 +6,8 @@ import { checkUser } from "@/actions/check-user";
 import { canAccessWorkspace } from "@/lib/workspace-access";
 import { getPromptUsage, getWorkspaceOwnerId, recordPrompt } from "@/lib/billing";
 
+export const maxDuration = 60;
+
 const SYSTEM_PROMPT = `You are Agent-Board's workspace agent. A workspace has two surfaces: a canvas (an infinite whiteboard for diagrams) and a doc (a rich-text document). You change them only by calling tools, never by describing changes in text. Never use em dashes in your replies.
 
 Choosing where to work:
@@ -48,7 +50,8 @@ Canvas layout rules (strict alignment, spacing & zero overlap/layering):
 - Keep arrow labels short (1-3 words max, e.g. "Query", "Search", "Auth / Tokens", "Verify Token").
 - Place the title (createText) centered horizontally over the diagram at y = -120.
 - For ERDs, put each table at x = 0, 440, 880, 1320 (row 0 at y = 0, row 1 at y = 380) so tables have plenty of room to grow vertically.
-- For architecture/pipeline prompts, use flow nodes (rectangles + arrows) unless the user asks for a database/ERD schema.`;
+- For architecture/pipeline prompts, use flow nodes (rectangles + arrows) unless the user asks for a database/ERD schema.
+- Speed & correctness: include ALL columns directly inside createEntityTable (avoid separate addColumn calls), emit all tables/nodes BEFORE calling createArrow or connectRelationship, and complete the whole build in as few turns as possible.`;
 
 const NOT_OPEN = "(not open in this view, so its tools will fail)";
 
@@ -82,7 +85,7 @@ export async function POST(req: Request) {
   }
 
   const result = streamText({
-    model: google(process.env.GEMINI_MODEL ?? "gemini-2.5-flash"),
+    model: google(process.env.GEMINI_MODEL ?? "gemini-2.5-flash-lite"),
     system: `${SYSTEM_PROMPT}\n\nCurrent canvas state:\n${canvasContext ?? NOT_OPEN}\n\nCurrent doc state:\n${docContext ?? NOT_OPEN}`,
     tools: agentToolDefs,
     messages: await convertToModelMessages(messages),
