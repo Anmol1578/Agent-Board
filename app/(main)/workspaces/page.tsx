@@ -48,6 +48,7 @@ async function WorkspacesContent() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0 invert"
         style={{
+          contain: "layout paint",
           maskImage:
             "radial-gradient(ellipse at center, black 45%, transparent 95%)",
           WebkitMaskImage:

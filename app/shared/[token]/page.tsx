@@ -57,13 +57,16 @@ async function SharedContent({ params }: PageProps<"/shared/[token]">) {
         </Badge>
       </header>
 
-      <ResizablePanelGroup orientation="horizontal" className="flex-1">
+      <ResizablePanelGroup
+        orientation="horizontal"
+        className="flex-1 min-h-0 flex-col! md:flex-row!"
+      >
         <ResizablePanel defaultSize={40} minSize={20}>
           <div className="h-full overflow-y-auto pt-6 bg-white">
             <DocViewer content={workspace.doc?.content as Block[] | null} />
           </div>
         </ResizablePanel>
-        <ResizableHandle withHandle />
+        <ResizableHandle withHandle className="hidden md:flex" />
         <ResizablePanel defaultSize={60} minSize={20}>
           <CanvasViewer snapshot={workspace.canvas?.content as TLEditorSnapshot | null} />
         </ResizablePanel>

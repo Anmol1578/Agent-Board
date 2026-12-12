@@ -56,6 +56,7 @@ async function DashboardContent() {
         className="pointer-events-none absolute inset-0 z-0 opacity-[0.18] invert bg-no-repeat bg-cover bg-center"
         style={{
           backgroundImage: "url('/textures/topo.svg')",
+          contain: "layout paint",
           maskImage:
             "radial-gradient(ellipse at center, black 45%, transparent 95%)",
           WebkitMaskImage:

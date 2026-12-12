@@ -17,7 +17,7 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
   return (
     <UpgradeDialogProvider>
       <SiteHeader />
-      <div className="flex flex-1 flex-col pt-18">{children}</div>
+      <div className="flex flex-1 flex-col pt-16 sm:pt-18">{children}</div>
     </UpgradeDialogProvider>
   );
 }

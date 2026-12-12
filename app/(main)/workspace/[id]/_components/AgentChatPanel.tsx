@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import {
   AlertCircle,
@@ -337,6 +337,14 @@ const ChatComposer = memo(function ChatComposer({
   );
 });
 
+const subscribeMd = (cb: () => void) => {
+  const mql = window.matchMedia("(min-width: 768px)");
+  mql.addEventListener("change", cb);
+  return () => mql.removeEventListener("change", cb);
+};
+const getIsDesktop = () => window.matchMedia("(min-width: 768px)").matches;
+const getServerIsDesktop = () => true;
+
 export function AgentChatPanel({
   chat,
   isReady,
@@ -347,6 +355,7 @@ export function AgentChatPanel({
   const endRef = useRef<HTMLDivElement | null>(null);
   const { messages, sendMessage, stop, status, error } = chat;
   const openUpgrade = useUpgradeDialog();
+  const isDesktop = useSyncExternalStore(subscribeMd, getIsDesktop, getServerIsDesktop);
 
   const isBusy = status === "submitted" || status === "streaming";
   const stageLabel = useMemo(
@@ -366,6 +375,108 @@ export function AgentChatPanel({
     [isReady, isBusy, sendMessage]
   );
 
+  const panelBody = (
+    <div className="flex h-full w-full flex-col bg-white">
+      {/* Panel Header with Live Stage Status */}
+      <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-[#e5e5e3] bg-[#fafaf9] px-4">
+        <div className="flex items-center gap-2 text-sm font-semibold text-[#111111]">
+          <Image
+            src="/brand/logo-icon.png"
+            alt="Agent-Board"
+            width={18}
+            height={18}
+            className="h-4.5 w-auto rounded-sm"
+          />
+          <span>Agent-Board Agent</span>
+        </div>
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e2e2e0] bg-white px-2 py-0.5 font-mono text-[10px] text-[#525252]">
+          <span
+            className={`size-1.5 rounded-full ${
+              isBusy ? "bg-[#111111] animate-pulse" : "bg-[#6b6b6a]"
+            }`}
+          />
+          <span>{stageLabel}</span>
+        </span>
+      </div>
+
+      {/* Conversation & Execution Timeline */}
+      <div className="flex-1 space-y-4 overflow-y-auto overscroll-contain p-4 bg-white">
+        {messages.length === 0 ? (
+          <div className="space-y-4 pt-2">
+            <p className="text-xs leading-relaxed text-[#6b6b6a]">
+              Ask Agent-Board to design an architecture diagram, create an ERD, or
+              draft your living specification. Changes stream directly onto both
+              surfaces.
+            </p>
+            <div className="space-y-1.5">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-[#8e8e8c]">
+                Quick starts
+              </p>
+              {QUICK_STARTERS.map((starter) => (
+                <button
+                  key={starter}
+                  type="button"
+                  onClick={() => handleSend(starter)}
+                  disabled={!isReady || isBusy}
+                  className="w-full rounded-lg border border-[#e5e5e3] bg-[#fafaf9] px-3 py-2 text-left text-xs text-[#111111] transition-colors hover:border-[#111111] hover:bg-white disabled:opacity-50 cursor-pointer"
+                >
+                  {starter}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          messages.map((message) => (
+            <MessageItem key={message.id} message={message} />
+          ))
+        )}
+
+        {isBusy && messages.at(-1)?.role === "user" && (
+          <div className="flex items-center gap-2 rounded-lg border border-[#e5e5e3] bg-[#fafaf9] px-3 py-2 font-mono text-[11px] text-[#525252]">
+            <Loader2 className="size-3.5 animate-spin text-[#111111]" />
+            <span>Analyzing workspace context...</span>
+          </div>
+        )}
+
+        {error && (
+          <p className="rounded-lg border border-[#dcdcd9] bg-[#fafaf9] px-3 py-2 text-xs text-[#6b6b6a]">
+            {error.message.includes(PROMPT_LIMIT_ERROR) ? (
+              <>
+                You&apos;re out of agent prompts this month.{" "}
+                <button
+                  type="button"
+                  onClick={() => openUpgrade(UPGRADE_REASONS.prompts)}
+                  className="font-medium text-[#111111] underline underline-offset-2"
+                >
+                  Upgrade
+                </button>
+              </>
+            ) : (
+              "Something went wrong. Try sending that again."
+            )}
+          </p>
+        )}
+        <div ref={endRef} />
+      </div>
+
+      {/* Composer Footer */}
+      <ChatComposer
+        isReady={isReady}
+        isBusy={isBusy}
+        onSend={handleSend}
+        onStop={stop}
+      />
+    </div>
+  );
+
+  if (!isDesktop) {
+    return (
+      <div className="fixed inset-x-0 top-[96px] bottom-0 z-30 border-t border-[#dcdcd9] bg-white shadow-xl">
+        {panelBody}
+      </div>
+    );
+  }
+
   return (
     <div className="pointer-events-none fixed inset-x-0 top-14 bottom-0 z-30">
       <ResizablePanelGroup orientation="horizontal">
@@ -377,95 +488,7 @@ export function AgentChatPanel({
           maxSize={640}
           className="pointer-events-auto flex flex-col border-l border-[#dcdcd9] bg-white shadow-xl"
         >
-          {/* Panel Header with Live Stage Status */}
-          <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-[#e5e5e3] bg-[#fafaf9] px-4">
-            <div className="flex items-center gap-2 text-sm font-semibold text-[#111111]">
-              <Image
-                src="/brand/logo-icon.png"
-                alt="Agent-Board"
-                width={18}
-                height={18}
-                className="h-4.5 w-auto rounded-sm"
-              />
-              <span>Agent-Board Agent</span>
-            </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e2e2e0] bg-white px-2 py-0.5 font-mono text-[10px] text-[#525252]">
-              <span
-                className={`size-1.5 rounded-full ${
-                  isBusy ? "bg-[#111111] animate-pulse" : "bg-[#6b6b6a]"
-                }`}
-              />
-              <span>{stageLabel}</span>
-            </span>
-          </div>
-
-          {/* Conversation & Execution Timeline */}
-          <div className="flex-1 space-y-4 overflow-y-auto p-4 bg-white">
-            {messages.length === 0 ? (
-              <div className="space-y-4 pt-2">
-                <p className="text-xs leading-relaxed text-[#6b6b6a]">
-                  Ask Agent-Board to design an architecture diagram, create an ERD, or
-                  draft your living specification. Changes stream directly onto both
-                  surfaces.
-                </p>
-                <div className="space-y-1.5">
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-[#8e8e8c]">
-                    Quick starts
-                  </p>
-                  {QUICK_STARTERS.map((starter) => (
-                    <button
-                      key={starter}
-                      type="button"
-                      onClick={() => handleSend(starter)}
-                      disabled={!isReady || isBusy}
-                      className="w-full rounded-lg border border-[#e5e5e3] bg-[#fafaf9] px-3 py-2 text-left text-xs text-[#111111] transition-colors hover:border-[#111111] hover:bg-white disabled:opacity-50 cursor-pointer"
-                    >
-                      {starter}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              messages.map((message) => (
-                <MessageItem key={message.id} message={message} />
-              ))
-            )}
-
-            {isBusy && messages.at(-1)?.role === "user" && (
-              <div className="flex items-center gap-2 rounded-lg border border-[#e5e5e3] bg-[#fafaf9] px-3 py-2 font-mono text-[11px] text-[#525252]">
-                <Loader2 className="size-3.5 animate-spin text-[#111111]" />
-                <span>Analyzing workspace context...</span>
-              </div>
-            )}
-
-            {error && (
-              <p className="rounded-lg border border-[#dcdcd9] bg-[#fafaf9] px-3 py-2 text-xs text-[#6b6b6a]">
-                {error.message.includes(PROMPT_LIMIT_ERROR) ? (
-                  <>
-                    You&apos;re out of agent prompts this month.{" "}
-                    <button
-                      type="button"
-                      onClick={() => openUpgrade(UPGRADE_REASONS.prompts)}
-                      className="font-medium text-[#111111] underline underline-offset-2"
-                    >
-                      Upgrade
-                    </button>
-                  </>
-                ) : (
-                  "Something went wrong. Try sending that again."
-                )}
-              </p>
-            )}
-            <div ref={endRef} />
-          </div>
-
-          {/* Composer Footer */}
-          <ChatComposer
-            isReady={isReady}
-            isBusy={isBusy}
-            onSend={handleSend}
-            onStop={stop}
-          />
+          {panelBody}
         </ResizablePanel>
       </ResizablePanelGroup>
     </div>

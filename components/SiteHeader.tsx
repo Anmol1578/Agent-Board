@@ -21,17 +21,17 @@ export function SiteHeader() {
   const isLandingPage = pathname === "/";
 
   return (
-    <header className="fixed inset-x-0 top-0 z-20 flex h-18 items-center justify-between border-b border-border bg-white/95 px-6 backdrop-blur-md md:px-10">
+    <header className="fixed inset-x-0 top-0 z-20 flex h-16 sm:h-18 items-center justify-between gap-2 border-b border-border bg-white sm:bg-white/95 px-3 sm:px-6 md:px-10 sm:backdrop-blur-md">
       <Link
         href={isSignedIn && !isLandingPage ? "/dashboard" : "/"}
-        className="flex items-center"
+        className="flex items-center shrink-0"
       >
         <Image
           src="/brand/logo-navbar.png"
           alt="Agent-Board"
           width={314}
           height={160}
-          className="h-15 w-auto"
+          className="h-10 sm:h-14 w-auto"
           priority
         />
       </Link>
@@ -50,31 +50,35 @@ export function SiteHeader() {
         </nav>
       )}
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
         <Show when="signed-out">
           <SignInButton mode="modal">
-            <Button variant="ghost" size="sm">
+            <Button variant="ghost" size="sm" className="px-2 sm:px-3 text-xs sm:text-sm">
               Sign in
             </Button>
           </SignInButton>
 
           <SignUpButton mode="modal">
-            <Button size="sm">
+            <Button size="sm" className="px-2.5 sm:px-3.5 text-xs sm:text-sm">
               Get started
             </Button>
           </SignUpButton>
         </Show>
 
         <Show when="signed-in">
-          <PlanButton />
+          <div className="hidden md:flex items-center">
+            <PlanButton />
+          </div>
 
-          <OrganizationSwitcher
-            afterCreateOrganizationUrl="/dashboard"
-            afterSelectOrganizationUrl="/dashboard"
-          />
+          <div className="hidden sm:flex items-center">
+            <OrganizationSwitcher
+              afterCreateOrganizationUrl="/dashboard"
+              afterSelectOrganizationUrl="/dashboard"
+            />
+          </div>
 
           {isLandingPage && (
-            <Button asChild size="sm">
+            <Button asChild size="sm" className="px-2.5 sm:px-3.5 text-xs sm:text-sm">
               <Link href="/dashboard">Dashboard</Link>
             </Button>
           )}

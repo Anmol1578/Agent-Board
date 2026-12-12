@@ -56,11 +56,11 @@ async function WorkspaceContent({
   return (
     <WorkspaceEditorsProvider>
       <div className="flex h-dvh flex-col overflow-hidden bg-[#f5f5f4]">
-        <header className="flex h-14 shrink-0 items-center border-b border-[#e2e2e0] bg-white px-4">
-          <div className="flex flex-1 items-center gap-3">
+        <header className="flex flex-wrap sm:flex-nowrap min-h-14 shrink-0 items-center justify-between gap-2 border-b border-[#e2e2e0] bg-white px-3 sm:px-4 py-2 sm:py-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
             <Link
               href="/dashboard"
-              className="flex size-8 items-center justify-center rounded-md transition-opacity hover:opacity-80"
+              className="flex size-8 shrink-0 items-center justify-center rounded-md transition-opacity hover:opacity-80"
             >
               <Image
                 src="/brand/logo-icon.png"
@@ -70,17 +70,19 @@ async function WorkspaceContent({
                 className="h-6 w-auto rounded-sm"
               />
             </Link>
-            <EditableWorkspaceName workspaceId={id} initialName={workspace.name} />
+            <div className="min-w-0 truncate">
+              <EditableWorkspaceName workspaceId={id} initialName={workspace.name} />
+            </div>
           </div>
 
-          <div className="flex items-center gap-1 rounded-lg border border-[#e2e2e0] bg-[#f5f5f4] p-1">
+          <div className="order-3 sm:order-2 w-full sm:w-auto flex items-center justify-center gap-1 rounded-lg border border-[#e2e2e0] bg-[#f5f5f4] p-1">
             {(["doc", "both", "canvas"] as const).map((mode) => (
               <Button
                 key={mode}
                 asChild
                 variant={view === mode ? "default" : "ghost"}
                 size="sm"
-                className={`capitalize h-7 px-3 text-xs ${
+                className={`capitalize h-7 flex-1 sm:flex-none px-3 text-xs ${
                   view === mode
                     ? "bg-[#111111] text-white hover:bg-[#2a2a2a]"
                     : "text-[#6b6b6a] hover:text-[#111111]"
@@ -95,8 +97,10 @@ async function WorkspaceContent({
             ))}
           </div>
 
-          <div className="flex flex-1 items-center justify-end gap-2">
-            <PlanButton upgradeOnlyWhenOut />
+          <div className="order-2 sm:order-3 flex items-center justify-end gap-1.5 sm:gap-2 shrink-0">
+            <div className="hidden md:flex items-center">
+              <PlanButton upgradeOnlyWhenOut />
+            </div>
             <ShareDialog
               workspaceId={id}
               workspaceName={workspace.name}
@@ -111,7 +115,11 @@ async function WorkspaceContent({
           </div>
         </header>
 
-        <ResizablePanelGroup key={view} orientation="horizontal" className="flex-1">
+        <ResizablePanelGroup
+          key={view}
+          orientation="horizontal"
+          className="flex-1 min-h-0 flex-col! md:flex-row!"
+        >
           {showDoc && (
             <ResizablePanel defaultSize={35} minSize={20}>
               <DocEditor
@@ -126,7 +134,7 @@ async function WorkspaceContent({
               />
             </ResizablePanel>
           )}
-          {showDoc && showCanvas && <ResizableHandle withHandle />}
+          {showDoc && showCanvas && <ResizableHandle withHandle className="hidden md:flex" />}
           {showCanvas && (
             <ResizablePanel defaultSize={75} minSize={20}>
               <CanvasEditor
