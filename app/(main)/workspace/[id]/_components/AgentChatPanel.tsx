@@ -14,8 +14,13 @@ import {
   Sparkles,
   Square,
 } from "lucide-react";
-import { isToolUIPart, isDynamicToolUIPart, type UIMessage } from "ai";
-import { docToolDefs } from "@/lib/agent-tools";
+import type { UIMessage } from "ai";
+import {
+  activeStageLabel,
+  groupMessageBlocks,
+  summarizeStageCounts,
+  type StageStep,
+} from "@/lib/agent-stage";
 import type { WorkspaceAgentChat } from "@/hooks/use-workspace-agent-chat";
 import { Button } from "@/components/ui/button";
 import {
@@ -28,249 +33,11 @@ import { useUpgradeDialog } from "@/components/UpgradeDialog";
 import { PROMPT_LIMIT_ERROR, UPGRADE_REASONS } from "@/lib/plan-limits";
 import { submitOnEnter } from "@/lib/utils";
 
-type StageStep = {
-  key: string;
-  toolName: string;
-  label: string;
-  detail?: string;
-  status: "running" | "done" | "error";
-};
-
-type MessageBlock =
-  | { kind: "reasoning"; key: string; text: string; streaming: boolean }
-  | { kind: "text"; key: string; text: string }
-  | { kind: "stage"; key: string; surface: "canvas" | "doc"; steps: StageStep[] };
-
 const QUICK_STARTERS = [
   "Design a SaaS billing database with plans and invoices",
   "Map out an OAuth2 login and token refresh flow",
   "Architect a multi-agent RAG pipeline with vector search",
 ];
-
-function asRecord(value: unknown): Record<string, unknown> {
-  return typeof value === "object" && value !== null
-    ? (value as Record<string, unknown>)
-    : {};
-}
-
-function truncateText(text: string, max = 38): string {
-  const clean = text.replace(/\\n/g, " ").replace(/\s+/g, " ").trim();
-  return clean.length > max ? `${clean.slice(0, max - 1)}…` : clean;
-}
-
-function describeToolCall(
-  toolName: string,
-  rawInput: unknown
-): { label: string; detail?: string } {
-  const input = asRecord(rawInput);
-
-  switch (toolName) {
-    case "createText":
-      return {
-        label: "Added title",
-        detail: typeof input.text === "string" ? truncateText(input.text) : undefined,
-      };
-    case "createRectangle":
-      return {
-        label: "Added node",
-        detail:
-          typeof input.label === "string"
-            ? truncateText(input.label)
-            : typeof input.id === "string"
-            ? input.id
-            : undefined,
-      };
-    case "createEllipse":
-      return {
-        label: "Added state node",
-        detail:
-          typeof input.label === "string"
-            ? truncateText(input.label)
-            : typeof input.id === "string"
-            ? input.id
-            : undefined,
-      };
-    case "createArrow":
-      return {
-        label: "Connected flow",
-        detail:
-          typeof input.label === "string"
-            ? truncateText(input.label)
-            : typeof input.fromShapeId === "string" && typeof input.toShapeId === "string"
-            ? `${input.fromShapeId} → ${input.toShapeId}`
-            : undefined,
-      };
-    case "updateShape":
-      return {
-        label: "Updated shape",
-        detail: typeof input.id === "string" ? input.id : undefined,
-      };
-    case "deleteShape":
-      return {
-        label: "Removed shape",
-        detail: typeof input.id === "string" ? input.id : undefined,
-      };
-    case "createEntityTable": {
-      const cols = Array.isArray(input.columns) ? input.columns.length : 0;
-      const name = typeof input.tableName === "string" ? input.tableName : "table";
-      return {
-        label: `Created table "${name}"`,
-        detail: cols ? `${cols} column${cols === 1 ? "" : "s"}` : undefined,
-      };
-    }
-    case "addColumn":
-      return {
-        label: "Added column",
-        detail: typeof input.name === "string" ? input.name : undefined,
-      };
-    case "updateColumn":
-      return {
-        label: "Updated column",
-        detail: typeof input.columnName === "string" ? input.columnName : undefined,
-      };
-    case "removeColumn":
-      return {
-        label: "Removed column",
-        detail: typeof input.columnName === "string" ? input.columnName : undefined,
-      };
-    case "connectRelationship":
-      return {
-        label: "Linked relation",
-        detail:
-          typeof input.fromTableId === "string" && typeof input.toTableId === "string"
-            ? `${input.fromTableId} → ${input.toTableId}`
-            : undefined,
-      };
-    case "insertDocContent":
-      return {
-        label: "Inserted spec section",
-        detail:
-          typeof input.markdown === "string"
-            ? truncateText(input.markdown.replace(/^#+\s*/, ""), 42)
-            : undefined,
-      };
-    case "replaceDoc":
-      return {
-        label: "Drafted full specification",
-        detail:
-          typeof input.markdown === "string"
-            ? truncateText(input.markdown.replace(/^#+\s*/, ""), 42)
-            : undefined,
-      };
-    case "updateDocBlock":
-      return {
-        label: "Refined doc block",
-        detail: typeof input.blockId === "string" ? input.blockId.slice(0, 8) : undefined,
-      };
-    case "deleteDocBlocks": {
-      const count = Array.isArray(input.blockIds) ? input.blockIds.length : 0;
-      return {
-        label: `Removed ${count || ""} block${count === 1 ? "" : "s"}`.trim(),
-      };
-    }
-    default:
-      return { label: toolName };
-  }
-}
-
-function summarizeStageCounts(surface: "canvas" | "doc", steps: StageStep[]): string[] {
-  if (surface === "doc") {
-    const inserted = steps.filter((s) => s.toolName === "insertDocContent").length;
-    const replaced = steps.filter((s) => s.toolName === "replaceDoc").length;
-    const updated = steps.filter((s) => s.toolName === "updateDocBlock").length;
-    const deleted = steps.filter((s) => s.toolName === "deleteDocBlocks").length;
-    const items: string[] = [];
-    if (replaced) items.push(`${replaced} full draft`);
-    if (inserted) items.push(`${inserted} section${inserted === 1 ? "" : "s"}`);
-    if (updated) items.push(`${updated} edit${updated === 1 ? "" : "s"}`);
-    if (deleted) items.push(`${deleted} removal${deleted === 1 ? "" : "s"}`);
-    return items.length ? items : [`${steps.length} update${steps.length === 1 ? "" : "s"}`];
-  }
-
-  const tables = steps.filter((s) => s.toolName === "createEntityTable").length;
-  const nodes = steps.filter(
-    (s) => s.toolName === "createRectangle" || s.toolName === "createEllipse"
-  ).length;
-  const titles = steps.filter((s) => s.toolName === "createText").length;
-  const links = steps.filter(
-    (s) => s.toolName === "createArrow" || s.toolName === "connectRelationship"
-  ).length;
-  const edits = steps.filter(
-    (s) =>
-      s.toolName === "updateShape" ||
-      s.toolName === "deleteShape" ||
-      s.toolName === "addColumn" ||
-      s.toolName === "updateColumn" ||
-      s.toolName === "removeColumn"
-  ).length;
-
-  const items: string[] = [];
-  if (titles) items.push(`${titles} title${titles === 1 ? "" : "s"}`);
-  if (tables) items.push(`${tables} table${tables === 1 ? "" : "s"}`);
-  if (nodes) items.push(`${nodes} node${nodes === 1 ? "" : "s"}`);
-  if (links) items.push(`${links} link${links === 1 ? "" : "s"}`);
-  if (edits) items.push(`${edits} edit${edits === 1 ? "" : "s"}`);
-  return items.length ? items : [`${steps.length} op${steps.length === 1 ? "" : "s"}`];
-}
-
-function groupMessageBlocks(message: UIMessage): MessageBlock[] {
-  const blocks: MessageBlock[] = [];
-
-  message.parts.forEach((part, index) => {
-    if (part.type === "reasoning") {
-      blocks.push({
-        kind: "reasoning",
-        key: `r-${index}`,
-        text: part.text ?? "",
-        streaming: part.state === "streaming",
-      });
-      return;
-    }
-
-    if (part.type === "text") {
-      if (!part.text?.trim()) return;
-      blocks.push({ kind: "text", key: `t-${index}`, text: part.text });
-      return;
-    }
-
-    if (isToolUIPart(part) || isDynamicToolUIPart(part)) {
-      const toolName = isDynamicToolUIPart(part)
-        ? part.toolName
-        : part.type.replace(/^tool-/, "");
-      const surface: "canvas" | "doc" = toolName in docToolDefs ? "doc" : "canvas";
-      const { label, detail } = describeToolCall(toolName, part.input);
-      const output = asRecord(part.output);
-      const status: StageStep["status"] =
-        part.state === "output-error" || output.success === false
-          ? "error"
-          : part.state === "output-available"
-          ? "done"
-          : "running";
-
-      const step: StageStep = {
-        key: `${toolName}-${index}`,
-        toolName,
-        label,
-        detail,
-        status,
-      };
-
-      const prev = blocks.at(-1);
-      if (prev && prev.kind === "stage" && prev.surface === surface) {
-        prev.steps.push(step);
-      } else {
-        blocks.push({
-          kind: "stage",
-          key: `s-${surface}-${index}`,
-          surface,
-          steps: [step],
-        });
-      }
-    }
-  });
-
-  return blocks;
-}
 
 function ReasoningCard({ text, streaming }: { text: string; streaming: boolean }) {
   const [expanded, setExpanded] = useState(false);
@@ -464,22 +231,6 @@ function StageBuildCard({
       </div>
     </div>
   );
-}
-
-function activeStageLabel(messages: UIMessage[], isBusy: boolean): string {
-  if (!isBusy) return "Ready";
-  const lastAssistant = [...messages].reverse().find((m) => m.role === "assistant");
-  if (!lastAssistant) return "Thinking...";
-  const lastPart = lastAssistant.parts.at(-1);
-  if (!lastPart) return "Thinking...";
-  if (lastPart.type === "reasoning") return "Planning...";
-  if (isToolUIPart(lastPart) || isDynamicToolUIPart(lastPart)) {
-    const toolName = isDynamicToolUIPart(lastPart)
-      ? lastPart.toolName
-      : lastPart.type.replace(/^tool-/, "");
-    return toolName in docToolDefs ? "Writing doc..." : "Building canvas...";
-  }
-  return "Summarizing...";
 }
 
 const MessageItem = memo(function MessageItem({ message }: { message: UIMessage }) {
