@@ -61,9 +61,14 @@ function lookupTable(editor: Editor, idMap: ShapeIdMap, id: string) {
   return shape?.type === "entity-table" ? (shape as EntityTableShape) : undefined;
 }
 
-function rowAnchor(table: EntityTableShape, columnName: string): VecModel {
+function rowAnchor(
+  table: EntityTableShape,
+  columnName: string,
+  side: "left" | "right" | "center" = "center"
+): VecModel {
   const index = table.props.rows.findIndex((r) => r.name === columnName);
-  return { x: 0.5, y: index === -1 ? 0.5 : rowAnchorY(index, table.props.rows.length) };
+  const x = side === "right" ? 1 : side === "left" ? 0 : 0.5;
+  return { x, y: index === -1 ? 0.5 : rowAnchorY(index, table.props.rows.length) };
 }
 
 function findFreePosition(
@@ -147,9 +152,12 @@ function computeAvoidBend(
       toCenter.y
     );
     if (dist < Math.max(b.w, b.h) * 0.55) {
-      return Math.abs(toCenter.x - fromCenter.x) >= Math.abs(toCenter.y - fromCenter.y)
-        ? -130
-        : 130;
+      const existingBentCount = editor
+        .getCurrentPageShapes()
+        .filter((sh) => sh.type === "arrow" && "bend" in sh.props && sh.props.bend !== 0)
+        .length;
+      const sign = existingBentCount % 2 === 0 ? -1 : 1;
+      return sign * 105;
     }
   }
   return 0;
@@ -202,10 +210,13 @@ function createArrowBetween(
     }
   }
 
-  const bend =
-    !from.anchor && !to.anchor
-      ? computeAvoidBend(editor, from.id, to.id, fromBounds.center, toBounds.center)
-      : 0;
+  const bend = computeAvoidBend(
+    editor,
+    from.id,
+    to.id,
+    fromBounds.center,
+    toBounds.center
+  );
 
   editor.createShape({
     id: arrowId,
@@ -213,6 +224,7 @@ function createArrowBetween(
     props: {
       start: { x: fromBounds.center.x, y: fromBounds.center.y },
       end: { x: toBounds.center.x, y: toBounds.center.y },
+      ...(from.anchor && to.anchor && { color: "grey", size: "s" }),
       ...(bend !== 0 && { bend }),
       ...(label && { richText: richText(label) }),
     },
@@ -368,11 +380,22 @@ export function executeCanvasTool(
       const fromTable = lookupTable(editor, idMap, input.fromTableId);
       const toTable = lookupTable(editor, idMap, input.toTableId);
       if (!fromTable || !toTable) return fail("Unknown table id");
+      const fromBounds = editor.getShapePageBounds(fromTable.id);
+      const toBounds = editor.getShapePageBounds(toTable.id);
+      let fromSide: "left" | "right" | "center" = "center";
+      let toSide: "left" | "right" | "center" = "center";
+      if (fromBounds && toBounds) {
+        const dx = toBounds.center.x - fromBounds.center.x;
+        if (Math.abs(dx) > 40) {
+          fromSide = dx > 0 ? "right" : "left";
+          toSide = dx > 0 ? "left" : "right";
+        }
+      }
       return createArrowBetween(
         editor,
         resolveNewId(idMap, input.id),
-        { id: fromTable.id, anchor: rowAnchor(fromTable, input.fromColumnName) },
-        { id: toTable.id, anchor: rowAnchor(toTable, input.toColumnName) }
+        { id: fromTable.id, anchor: rowAnchor(fromTable, input.fromColumnName, fromSide) },
+        { id: toTable.id, anchor: rowAnchor(toTable, input.toColumnName, toSide) }
       );
     }
 
