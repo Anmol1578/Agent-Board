@@ -10,6 +10,7 @@ import {
   FileText,
   LayoutGrid,
   Loader2,
+  RotateCcw,
   Send,
   Sparkles,
   Square,
@@ -353,7 +354,7 @@ export function AgentChatPanel({
   isReady: boolean;
 }) {
   const endRef = useRef<HTMLDivElement | null>(null);
-  const { messages, sendMessage, stop, status, error } = chat;
+  const { messages, sendMessage, stop, status, error, clearHistory } = chat;
   const openUpgrade = useUpgradeDialog();
   const isDesktop = useSyncExternalStore(subscribeMd, getIsDesktop, getServerIsDesktop);
 
@@ -389,14 +390,27 @@ export function AgentChatPanel({
           />
           <span>Agent-Board Agent</span>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e2e2e0] bg-white px-2 py-0.5 font-mono text-[10px] text-[#525252]">
-          <span
-            className={`size-1.5 rounded-full ${
-              isBusy ? "bg-[#111111] animate-pulse" : "bg-[#6b6b6a]"
-            }`}
-          />
-          <span>{stageLabel}</span>
-        </span>
+        <div className="flex items-center gap-1.5">
+          {messages.length > 0 && !isBusy && (
+            <button
+              type="button"
+              onClick={clearHistory}
+              title="Clear chat history"
+              aria-label="Clear chat history"
+              className="inline-flex size-6 items-center justify-center rounded border border-[#e2e2e0] bg-white text-[#6b6b6a] hover:border-[#111111] hover:text-[#111111] transition-colors cursor-pointer"
+            >
+              <RotateCcw className="size-3" />
+            </button>
+          )}
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e2e2e0] bg-white px-2 py-0.5 font-mono text-[10px] text-[#525252]">
+            <span
+              className={`size-1.5 rounded-full ${
+                isBusy ? "bg-[#111111] animate-pulse" : "bg-[#6b6b6a]"
+              }`}
+            />
+            <span>{stageLabel}</span>
+          </span>
+        </div>
       </div>
 
       {/* Conversation & Execution Timeline */}

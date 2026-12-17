@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useChat } from "@ai-sdk/react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useChat, type UIMessage } from "@ai-sdk/react";
 import { DefaultChatTransport, lastAssistantMessageIsCompleteWithToolCalls } from "ai";
 import type { Editor } from "tldraw";
 import type { BlockNoteEditor } from "@blocknote/core";
@@ -77,7 +77,51 @@ export function useWorkspaceAgentChat(workspaceId: string, editors: Editors) {
     },
   });
 
-  return chat;
+  const storageKey = `agent-board:chat:${workspaceId}`;
+  const hydratedRef = useRef(false);
+  const setMessagesRef = useRef(chat.setMessages);
+  useEffect(() => {
+    setMessagesRef.current = chat.setMessages;
+  });
+
+  useEffect(() => {
+    hydratedRef.current = false;
+    try {
+      const raw = window.localStorage.getItem(storageKey);
+      if (raw) {
+        const parsed = JSON.parse(raw) as UIMessage[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setMessagesRef.current(parsed);
+        }
+      }
+    } catch {
+      // Ignore malformed local storage entries
+    } finally {
+      hydratedRef.current = true;
+    }
+  }, [storageKey]);
+
+  useEffect(() => {
+    if (!hydratedRef.current) return;
+    try {
+      if (chat.messages.length > 0) {
+        window.localStorage.setItem(storageKey, JSON.stringify(chat.messages));
+      }
+    } catch {
+      // Ignore quota errors
+    }
+  }, [storageKey, chat.messages]);
+
+  const clearHistory = useCallback(() => {
+    setMessagesRef.current([]);
+    try {
+      window.localStorage.removeItem(storageKey);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [storageKey]);
+
+  return { ...chat, clearHistory };
 }
 
 export type WorkspaceAgentChat = ReturnType<typeof useWorkspaceAgentChat>;
