@@ -72,8 +72,12 @@ export function ShareDialog({
   };
 
   const copyLink = async () => {
-    await navigator.clipboard.writeText(shareUrl);
-    toast.success("Link copied");
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      toast.success("Link copied");
+    } catch {
+      toast.error("Couldn't copy link");
+    }
   };
 
   const exportDoc = async () => {

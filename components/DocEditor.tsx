@@ -83,12 +83,16 @@ function CollaborativeEditor({
     let timeout: ReturnType<typeof setTimeout> | undefined;
     const save = () => {
       timeout = undefined;
-      const content = JSON.parse(
-        JSON.stringify(editor.document)
-      ) as Prisma.InputJsonValue;
-      saveDocContent(workspaceId, toBase64(Y.encodeStateAsUpdate(doc)), content).catch(
-        (err) => console.warn("Failed to save doc:", err)
-      );
+      try {
+        const content = JSON.parse(
+          JSON.stringify(editor.document)
+        ) as Prisma.InputJsonValue;
+        saveDocContent(workspaceId, toBase64(Y.encodeStateAsUpdate(doc)), content).catch(
+          (err) => console.warn("Failed to save doc:", err)
+        );
+      } catch (err) {
+        console.warn("Failed to serialize doc:", err);
+      }
     };
     const handleUpdate = (_update: Uint8Array, origin: unknown) => {
       if (origin === provider) return;

@@ -14,12 +14,16 @@ export function scopeWhere(
 // What the dashboard and the board list, plus the name to show above it.
 export async function getWorkspaceScope(userId: string) {
   const { orgId } = await auth();
-  const orgName = orgId
-    ? (
-        await (
-          await clerkClient()
-        ).organizations.getOrganization({ organizationId: orgId })
-      ).name
-    : "Personal";
+  let orgName = "Personal";
+  if (orgId) {
+    try {
+      const org = await (await clerkClient()).organizations.getOrganization({
+        organizationId: orgId,
+      });
+      orgName = org.name || "Organization";
+    } catch {
+      orgName = "Organization";
+    }
+  }
   return { orgName, where: scopeWhere(orgId, userId) };
 }

@@ -59,17 +59,22 @@ export async function POST(req: Request) {
   const user = await checkUser();
   if (!user) return new Response("Unauthorized", { status: 401 });
 
-  const {
-    messages,
-    workspaceId,
-    canvasContext,
-    docContext,
-  }: {
-    messages: UIMessage[];
-    workspaceId: string;
-    canvasContext: string | null;
-    docContext: string | null;
-  } = await req.json();
+  let body: {
+    messages?: UIMessage[];
+    workspaceId?: string;
+    canvasContext?: string | null;
+    docContext?: string | null;
+  };
+  try {
+    body = await req.json();
+  } catch {
+    return new Response("Invalid JSON body", { status: 400 });
+  }
+
+  const { messages, workspaceId, canvasContext = null, docContext = null } = body;
+  if (!workspaceId || typeof workspaceId !== "string" || !Array.isArray(messages)) {
+    return new Response("Missing workspaceId or messages", { status: 400 });
+  }
 
   if (!(await canAccessWorkspace(workspaceId))) {
     return new Response("Workspace not found", { status: 404 });

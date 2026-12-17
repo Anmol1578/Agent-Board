@@ -4,22 +4,28 @@ import { workspaceOwnerSelect } from "@/lib/billing";
 
 // Org workspaces are open to every member of that org; personal (org-less) ones only to their creator.
 export async function canAccessWorkspace(workspaceId: string) {
+  if (!workspaceId) return false;
   const { userId, orgId } = await auth();
   if (!userId) return false;
 
-  const workspace = await prisma.workspace.findUnique({
-    where: { id: workspaceId },
-    select: workspaceOwnerSelect,
-  });
-  if (!workspace) return false;
+  try {
+    const workspace = await prisma.workspace.findUnique({
+      where: { id: workspaceId },
+      select: workspaceOwnerSelect,
+    });
+    if (!workspace) return false;
 
-  if (!workspace.clerkOrgId) return workspace.creator.clerkId === userId;
-  if (workspace.clerkOrgId === orgId) return true;
+    if (!workspace.clerkOrgId) return workspace.creator.clerkId === userId;
+    if (workspace.clerkOrgId === orgId) return true;
 
-  // The session only knows the active org, so check full membership for links into another org.
-  const clerk = await clerkClient();
-  const { data: memberships } = await clerk.users.getOrganizationMembershipList(
-    { userId, limit: 100 },
-  );
-  return memberships.some((m) => m.organization.id === workspace.clerkOrgId);
+    // The session only knows the active org, so check full membership for links into another org.
+    const clerk = await clerkClient();
+    const { data: memberships } = await clerk.users.getOrganizationMembershipList(
+      { userId, limit: 100 },
+    );
+    return memberships.some((m) => m.organization.id === workspace.clerkOrgId);
+  } catch (err) {
+    console.warn("Workspace access check failed:", err instanceof Error ? err.message : err);
+    return false;
+  }
 }
